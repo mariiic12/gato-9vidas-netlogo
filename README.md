@@ -1,10 +1,10 @@
-# Ashai: Las 9 Vidas del Infierno
+# Nine Lives Below
 
 > Un roguelike donde un gato fantasma desciende por los nueve círculos del infierno para recuperar las vidas que perdió.
 
 ## Historia
 
-Entre la vida y la muerte existe un inframundo dividido en nueve círculos, donde cada círculo es un reino con su propio color, sus propios castigos y sus propias criaturas, y todos están gobernados por el Diablo. Allí vive Ashai, un gato fantasma que alguna vez tuvo nueve vidas y las perdió todas, y que, atrapado entre el mundo de los vivos y el de los muertos, está dispuesto a lo que sea por volver a la vida. Un día se encuentra con el Diablo y cierra un trato con él: recuperará sus nueve vidas si logra superar las pruebas de cada círculo del infierno. Pero el Diablo no piensa ponérselo fácil, porque cada círculo está custodiado por enemigos y jefes que castigan el pecado que representa. Ashai debe atravesar los nueve círculos, derrotar a los jefes de cada fase y, al final, sobrevivir al propio Diablo; si lo logra, se abre un portal que le devuelve la vida. Cada vez que cae, regresa al inicio con lo aprendido, y en el camino consigue *perks* (mejoras) que lo hacen más fuerte para el siguiente desafío, al estilo de un roguelike.
+Entre la vida y la muerte existe un inframundo dividido en nueve círculos, donde cada círculo es un reino con su propio color, sus propios castigos y sus propias criaturas, y todos están gobernados por el Diablo. Allí aparece Ashai, un gato fantasma que alguna vez tuvo nueve vidas y las perdió todas, y que, atrapado entre el mundo de los vivos y el de los muertos, está dispuesto a lo que sea por volver a la vida. Un día se encuentra con el Diablo y cierra un trato con él: recuperará sus nueve vidas si logra superar las pruebas de cada círculo del infierno. Pero el Diablo no piensa ponérselo fácil, porque cada círculo está custodiado por enemigos y jefes que castigan el pecado que representa. Ashai debe atravesar los nueve círculos, derrotar a los jefes de cada fase y, al final, sobrevivir al propio Diablo; si lo logra, se abre un portal que le devuelve la vida. Cada vez que cae, regresa al inicio con lo aprendido, y en el camino consigue *perks* (mejoras) que lo hacen más fuerte para el siguiente desafío, al estilo de un roguelike.
 
 ## Cómo jugar
 
