@@ -46,12 +46,12 @@ El juego tiene 18 niveles: el pacto inicial, los 9 círculos del infierno, 3 alt
 ### Nivel 1: El Pacto (tutorial)
 Asahi llega al infierno y cierra el trato con el Diablo. Es un nivel de controles, sin enemigos, con el portal abierto.
 
-![Nivel 1](capturas/nive-1.png)
+![Nivel 1](capturas/nivel-1.png)
 
 ### Nivel 2: Círculo I, El Limbo
 Un río atraviesa el mapa. Fantasmas persiguen a Asahi cuerpo a cuerpo y un llorón dispara lágrimas desde el río.
 
-![Nivel 2](capturas/nive-2.png)
+![Nivel 2](capturas/nivel-2.png)
 
 ### Nivel 3: Altar del Pacto I
 Altar con tres mejoras para elegir una: daño, velocidad o vida.
@@ -96,7 +96,7 @@ Un enjambre de fantasmas ataca a Asahi. Cuando golpea a uno de ellos, todos se e
 ### Nivel 11: Tienda de Estadísticas II
 Se pueden comprar mejoras permanentes de vida, rango o daño.
 
-![Nivel 11](capturas-nivel-11.png)
+![Nivel 11](capturas/nivel-11.png)
 
 ### Nivel 12: Círculo VI, La Herejía (jefe)
 Un padre que reza invoca una lluvia de crucifijos que explotan sobre Asahi y sobre zonas del mapa, y mientras lo hace es invulnerable. Cuando se cansa queda vulnerable, y cada vez que recibe un tercio de su vida en daño vuelve a empezar el bombardeo.
