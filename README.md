@@ -8,9 +8,9 @@ Entre la vida y la muerte existe un inframundo dividido en nueve círculos, dond
 
 ## Cómo jugar
 
-1. Clonar o descargar el repositorio completo, manteniendo `juego.nlogo` en la misma carpeta que la carpeta `img/` (el juego carga sus imágenes desde ahí).
-2. Abrir `juego.nlogo` en NetLogo (versión 6.x).
-3. Presionar el botón **setup** y luego el botón **go**.
+1. Clonar o descargar el repositorio completo (por ejemplo, con **Code > Download ZIP** y extrayendo la carpeta), manteniendo `TheLastLife.nlogo.nlogox` en la misma carpeta que la carpeta `img/` (el juego carga sus sprites y fondos desde ahí)[cite: 21].
+2. Abrir `TheLastLife.nlogo.nlogox` en NetLogo (versión 6.x o superior)[cite: 3, 21].
+3. Presionar el botón **setup** y luego el botón **go**[cite: 3].
 4. Mantener el cursor del mouse dentro de la ventana del juego, porque Asahi se mueve hacia él.
 
 ### Controles
@@ -41,7 +41,7 @@ Asahi se mueve con el mouse y ataca con el teclado, por lo que W, A, S y D no si
 
 ## Niveles
 
-El juego tiene 18 niveles: el pacto inicial, los 9 círculos del infierno, 3 altares de mejoras y 5 tiendas entre los círculos. Las capturas están en `img/capturas/`.
+El juego tiene 18 niveles: el pacto inicial, los 9 círculos del infierno, 3 altares de mejoras y 5 tiendas entre los círculos. Las capturas de pantalla están en `capturas/`[cite: 21].
 
 ### Nivel 1: El Pacto (tutorial)
 Asahi llega al infierno y cierra el trato con el Diablo. Es un nivel de controles, sin enemigos, con el portal abierto.
