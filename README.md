@@ -46,92 +46,92 @@ El juego tiene 18 niveles: el pacto inicial, los 9 círculos del infierno, 3 alt
 ### Nivel 1: El Pacto (tutorial)
 Asahi llega al infierno y cierra el trato con el Diablo. Es un nivel de controles, sin enemigos, con el portal abierto.
 
-![Nivel 1](img/capturas/nivel01.png)
+![Nivel 1](capturas/nive-1.png)
 
 ### Nivel 2: Círculo I, El Limbo
 Un río atraviesa el mapa. Fantasmas persiguen a Asahi cuerpo a cuerpo y un llorón dispara lágrimas desde el río.
 
-![Nivel 2](img/capturas/nivel02.png)
+![Nivel 2](capturas/nive-2.png)
 
 ### Nivel 3: Altar del Pacto I
 Altar con tres mejoras para elegir una: daño, velocidad o vida.
 
-![Nivel 3](img/capturas/nivel03.png)
+![Nivel 3](capturas/nivel-3.png)
 
 ### Nivel 4: Círculo II, La Lujuria
 Cuatro tornados fijos en las esquinas lanzan proyectiles de viento, mientras un embestidor carga y se lanza contra Asahi.
 
-![Nivel 4](img/capturas/nivel04.png)
+![Nivel 4](capturas/nivel-4.png)
 
 ### Nivel 5: Altar del Pacto II
 Altar con tres mejoras para elegir una: rango, cadencia o zarpazo amplio.
 
-![Nivel 5](img/capturas/nivel05.png)
+![Nivel 5](capturas/nivel-5.png)
 
 ### Nivel 6: Círculo III, La Gula (jefe)
 Una bola de carne gigante persigue a Asahi y salta sobre su posición, marcando primero el lugar con un objetivo rojo y creando una onda expansiva al caer. Al ser derrotada se divide en dos más pequeñas y rápidas.
 
-![Nivel 6](img/capturas/nivel06.png)
+![Nivel 6](capturas/nivel-6.png)
 
 ### Nivel 7: Tienda del Inframundo
 Se pueden comprar con monedas la Pistola Láser o la Brújula (objetos que se usan con E).
 
-![Nivel 7](img/capturas/nivel07.png)
+![Nivel 7](capturas/nivel-7.png)
 
 ### Nivel 8: Círculo IV, La Avaricia
 Dos bolsas de oro huyen de Asahi y sueltan monedas al ser golpeadas, mientras monedas gigantes ruedan de un lado al otro del mapa.
 
-![Nivel 8](img/capturas/nivel08.png)
+![Nivel 8](capturas/nivel-8.png)
 
 ### Nivel 9: Tienda de Estadísticas I
 Se pueden comprar mejoras permanentes de daño, velocidad o cadencia.
 
-![Nivel 9](img/capturas/nivel09.png)
+![Nivel 9](capturas/nivel-9.png)
 
 ### Nivel 10: Círculo V, La Ira
 Un enjambre de fantasmas ataca a Asahi. Cuando golpea a uno de ellos, todos se enojan.
 
-![Nivel 10](img/capturas/nivel10.png)
+![Nivel 10](capturas/nivel-10.png)
 
 ### Nivel 11: Tienda de Estadísticas II
 Se pueden comprar mejoras permanentes de vida, rango o daño.
 
-![Nivel 11](img/capturas/nivel11.png)
+![Nivel 11](capturas-nivel-11.png)
 
 ### Nivel 12: Círculo VI, La Herejía (jefe)
 Un padre que reza invoca una lluvia de crucifijos que explotan sobre Asahi y sobre zonas del mapa, y mientras lo hace es invulnerable. Cuando se cansa queda vulnerable, y cada vez que recibe un tercio de su vida en daño vuelve a empezar el bombardeo.
 
-![Nivel 12](img/capturas/nivel12.png)
+![Nivel 12](capturas/nivel-12.png)
 
 ### Nivel 13: Altar de Evolución
 Asahi evoluciona su forma de atacar: la Escopeta (tres zarpazos de menor alcance) o la Lanza (zarpazo delgado de mucho alcance).
 
-![Nivel 13](img/capturas/nivel13.png)
+![Nivel 13](capturas/nivel-13.png)
 
 ### Nivel 14: Círculo VII, La Violencia
 Fantasmas pasivos vagan sin atacar y fantasmas de ira los cazan. Cada vez que uno elimina a un pasivo, se pone furioso y se lanza a gran velocidad contra Asahi.
 
-![Nivel 14](img/capturas/nivel14.png)
+![Nivel 14](capturas/nivel-14.png)
 
 ### Nivel 15: Tienda de Estadísticas III
 Se pueden comprar de nuevo mejoras de daño, velocidad o cadencia.
 
-![Nivel 15](img/capturas/nivel15.png)
+![Nivel 15](capturas/nivel-15.png)
 
 ### Nivel 16: Círculo VIII, El Fraude
 Fantasmas engañosos se acercan sosteniendo una mejora falsa; al llegar a Asahi lo golpean, se revelan y salen corriendo.
 
-![Nivel 16](img/capturas/nivel16.png)
+![Nivel 16](capturas/nivel-16.png)
 
 ### Nivel 17: Tienda Especial
 Se pueden comprar las habilidades que se usan con Q: Implosión (daño en área) o Píldora (recupera una vida y aumenta el daño por un momento).
 
-![Nivel 17](img/capturas/nivel17.png)
+![Nivel 17](capturas/nivel-17.png)
 
 ### Nivel 18: Círculo IX, Los Traidores (jefe final)
 El Demonio Limón tiene tres fases. En la primera recorre las esquinas disparando proyectiles; en la segunda huye de Asahi, invoca fantasmas y lanza ráfagas; en la tercera persigue a Asahi, salta sobre él y dispara un cono de fuego. Al vencerlo, Asahi recupera sus nueve vidas y escapa por el portal final.
 
-![Nivel 18](img/capturas/nivel18.png)
+![Nivel 18](capturas/nivel-18.png)
 
 ## Creadores
 
