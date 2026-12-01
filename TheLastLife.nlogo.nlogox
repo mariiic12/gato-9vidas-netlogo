@@ -1,0 +1,5218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.4" snapToGrid="true">
+  <code><![CDATA[; THE LAST LIFE - Versión Final (Niveles 1 al 18 - Sprites 4 Direcciones)
+
+; Controles: Mouse (mover) | Clic Izquierdo (Brinco Gatuno) | W,A,S,D (atacar) | E (objeto) | Q (especial)
+
+
+
+extensions [ bitmap ]
+
+
+
+; --- Agentes del juego ---
+
+breed [ jugadores jugador ]
+
+breed [ zarpazos zarpazo ]
+
+breed [ laseres laser ]
+
+breed [ fantasmas fantasma ]
+
+breed [ llorones lloron ]
+
+breed [ lagrimas lagrima ]
+
+breed [ tornados-estaticos tornado-estatico ]
+
+breed [ proyectiles-tornado proyectil-tornado ]
+
+breed [ embestidores embestidor ]
+
+breed [ jefes-gula jefe-gula ]
+
+breed [ ondas-choque onda-choque ]
+
+breed [ bolsas-oro bolsa-oro ]
+
+breed [ bolas-oro bola-oro ]
+
+breed [ fantasmas-enjambre fantasma-enjambre ]
+
+breed [ jefes-herejia jefe-herejia ]
+
+breed [ crucifijos crucifijo ]
+
+breed [ efectos-piso efecto-piso ]
+
+breed [ fantasmas-pasivos fantasma-pasivo ]
+
+breed [ fantasmas-ira fantasma-ira ]
+
+breed [ fantasmas-fraude fantasma-fraude ]
+
+breed [ jefes-limon jefe-limon ]
+
+breed [ proyectiles-limon proyectil-limon ]
+
+breed [ jarrones jarron ]
+
+breed [ monedas moneda ]
+
+breed [ corazones corazon ]
+
+breed [ puertas puerta ]
+
+breed [ perks perk ]
+
+breed [ objetos-tienda objeto-tienda ]
+
+breed [ particulas particula ]
+
+
+
+globals [
+
+  nivel-actual nombre-nivel dificultad-actual puerta-abierta? juego-terminado? monedas-totales
+
+
+
+  ; Tamaños en píxeles
+
+  tam-asahi-px tam-enemigo-px tam-embestidor-px tam-gula-px tam-gula-mini-px
+
+  tam-marca-gula-px tam-marca-gula-mini-px tam-herejia-px tam-crucifijo-px
+
+  tam-marca-herejia-px tam-explosion-px tam-limon-px tam-limon-gigante-px
+
+  tam-marca-limon-px tam-ataque-px tam-ataque-grande-px tam-ataque-delgado-px
+
+  tam-laser-px tam-bola-px tam-moneda-px tam-corazon-px tam-perk-px
+
+  tam-perk-mano-px tam-tienda-px tam-jarron-px tam-puerta-px
+
+
+
+  ; Sprites de Asahi (caminar, atacar y brinco gatuno)
+
+  img-asahi-abajo img-asahi-arriba img-asahi-izq img-asahi-der
+
+  img-asahi-abajo-2 img-asahi-arriba-2 img-asahi-izq-2 img-asahi-der-2
+
+  img-asahi-ataque-abajo img-asahi-ataque-arriba img-asahi-ataque-izq img-asahi-ataque-der
+
+  img-asahi-brinco-abajo img-asahi-brinco-arriba img-asahi-brinco-izq img-asahi-brinco-der
+
+
+
+  ; Fondos
+
+  img-fondo-1 img-fondo-2 img-fondo-perks img-fondo-4 img-fondo-6 img-fondo-7
+
+  img-fondo-8 img-fondo-10 img-fondo-12 img-fondo-14 img-fondo-16 img-fondo-18 img-fondo-actual
+
+
+
+  ; Enemigos (4 direcciones)
+
+  img-fantasma-abajo img-fantasma-arriba img-fantasma-izq img-fantasma-der
+
+  img-lloron-abajo img-lloron-arriba img-lloron-izq img-lloron-der img-lloron-ataque
+
+  img-tornado-1 img-tornado-2 img-proyectil-tornado-1 img-proyectil-tornado-2
+
+  img-embestidor-mov1 img-embestidor-mov2 img-embestidor-cargando
+
+  img-embestidor-embiste-arriba img-embestidor-embiste-abajo img-embestidor-embiste-izq img-embestidor-embiste-der
+
+
+
+  img-bolsa-oro-arriba img-bolsa-oro-abajo img-bolsa-oro-izq img-bolsa-oro-der
+
+  img-bola-oro-izq img-bola-oro-der
+
+
+
+  img-enjambre-arriba img-enjambre-abajo img-enjambre-izq img-enjambre-der
+
+  img-enjambre-enojado-arriba img-enjambre-enojado-abajo img-enjambre-enojado-izq img-enjambre-enojado-der
+
+
+
+  img-pasivo-arriba img-pasivo-abajo img-pasivo-izq img-pasivo-der
+
+  img-ira-arriba img-ira-abajo img-ira-izq img-ira-der
+
+  img-ira-furioso-arriba img-ira-furioso-abajo img-ira-furioso-izq img-ira-furioso-der
+
+
+
+  img-fraude-arriba img-fraude-abajo img-fraude-izq img-fraude-der
+
+  img-fraude-revelado
+
+  img-fraude-huyendo-arriba img-fraude-huyendo-abajo img-fraude-huyendo-izq img-fraude-huyendo-der
+
+
+
+  ; Jefes y efectos
+
+  img-gula-estatica img-gula-caminando img-gula-cargando img-gula-cayendo img-marca-gula
+
+  img-gula-estatica-mini img-gula-caminando-mini img-gula-cargando-mini img-gula-cayendo-mini img-marca-gula-mini
+
+  img-herejia-rezando img-herejia-enojado img-herejia-cansado img-crucifijo img-marca-herejia img-explosion-crucifijo
+
+
+
+  img-limon-f1-arriba img-limon-f1-abajo img-limon-f1-izq img-limon-f1-der
+
+  img-limon-f2-arriba img-limon-f2-abajo img-limon-f2-izq img-limon-f2-der
+
+  img-limon-f3-arriba img-limon-f3-abajo img-limon-f3-izq img-limon-f3-der
+
+  img-limon-f3-cargando img-limon-f3-cayendo img-marca-limon img-ataque-limon img-fuego-limon
+
+
+
+  ; Proyectiles
+
+  img-ataque-lloron img-laser
+
+  img-ataque-asahi-arriba img-ataque-asahi-abajo img-ataque-asahi-izq img-ataque-asahi-der
+
+  img-ataque-asahi-arriba-grande img-ataque-asahi-abajo-grande img-ataque-asahi-izq-grande img-ataque-asahi-der-grande
+
+  img-ataque-asahi-arriba-delgado img-ataque-asahi-abajo-delgado img-ataque-asahi-izq-delgado img-ataque-asahi-der-delgado
+
+
+
+  ; Coleccionables, portales y tienda
+
+  img-portal img-portal-2 img-portal-final img-portal-final-2 img-moneda img-corazon img-jarron
+
+  img-perk-dano img-perk-velocidad img-perk-vida img-perk-rango img-perk-cadencia
+
+  img-perk-area img-perk-escopeta img-perk-largo img-perk-9-vidas
+
+  img-tienda-laser img-tienda-brujula img-tienda-implosion img-tienda-pildora
+
+]
+
+
+
+patches-own [ es-pared? es-rio? ]
+
+
+
+jugadores-own [
+
+  vidas vidas-max velocidad dano rango-ataque cooldown-max tiene-area? estilo-ataque
+
+  veces-dano veces-vel veces-vida veces-rango veces-cadencia
+
+  cooldown-ataque invulnerable invulnerable-brinco tiempo-ataque se-movio? dir-ataque dir-vista
+
+  tiempo-brinco cooldown-brinco dir-brinco
+
+  objeto-equipado cooldown-objeto tiempo-brujula
+
+  habilidad-q cooldown-q tiempo-pildora
+
+]
+
+
+
+zarpazos-own            [ dano-zarpazo alcance es-grande? es-delgado? tiempo-busqueda ]
+
+laseres-own             [ dano-laser alcance-laser ]
+
+fantasmas-own           [ vida-enemigo vel-enemigo tiempo-golpe dir-vista ]
+
+llorones-own            [ vida-enemigo cooldown-disparo tiempo-golpe tiempo-ataque-lloron dir-rio dir-vista ]
+
+lagrimas-own            [ alcance-lagrima ]
+
+tornados-estaticos-own  [ vida-enemigo cooldown-disparo tiempo-golpe ]
+
+proyectiles-tornado-own [ alcance-tornado ]
+
+embestidores-own        [ vida-enemigo vel-enemigo tiempo-golpe estado timer-estado cooldown-embestida dir-embestida dir-vista ]
+
+jefes-gula-own          [ vida-enemigo vida-max-jefe vel-enemigo tiempo-golpe fase estado timer-estado cooldown-salto destino-x destino-y radio-area ]
+
+ondas-choque-own        [ vida-onda radio-max ]
+
+bolsas-oro-own          [ vida-enemigo vel-enemigo tiempo-golpe monedas-soltadas dir-vista timer-escape escape-x escape-y ]
+
+bolas-oro-own           [ vel-bola dir-x ]
+
+fantasmas-enjambre-own  [ vida-enemigo vel-enemigo tiempo-golpe rumbo timer-rumbo enojado? dir-vista ]
+
+jefes-herejia-own       [ vida-enemigo vida-max-jefe tiempo-golpe estado timer-estado cooldown-ataque-jefe dano-en-fase ]
+
+crucifijos-own          [ timer-caida radio-impacto ]
+
+efectos-piso-own        [ tipo-efecto timer-efecto ]
+
+fantasmas-pasivos-own   [ vida-enemigo vel-enemigo tiempo-golpe rumbo timer-rumbo dir-vista ]
+
+fantasmas-ira-own       [ vida-enemigo vel-enemigo tiempo-golpe estado timer-retirada timer-furia dir-vista timer-escape escape-x escape-y ]
+
+fantasmas-fraude-own    [ vida-enemigo vel-enemigo tiempo-golpe estado timer-huida timer-boost perk-falsa dir-vista timer-escape escape-x escape-y ]
+
+jefes-limon-own         [ vida-enemigo vida-max-jefe vel-enemigo tiempo-golpe fase estado timer-estado cooldown-ataque esquina-actual destino-x destino-y radio-area dir-vista timer-escape escape-x escape-y ]
+
+proyectiles-limon-own   [ tipo-proyectil alcance-limon vel-proyectil ]
+
+perks-own               [ tipo-perk es-drop? ]
+
+objetos-tienda-own      [ tipo-objeto costo-objeto ]
+
+particulas-own          [ vida-particula ]
+
+
+
+; --- Inicio y bucle principal ---
+
+
+
+to setup
+
+  clear-all
+
+  cargar-imagenes
+
+  set nivel-actual 1
+
+  set dificultad-actual 1.0
+
+  set monedas-totales 0
+
+  set juego-terminado? false
+
+  crear-asahi
+
+  cargar-nivel 1
+
+  reset-ticks
+
+  dibujar-escena
+
+end
+
+
+
+to go
+
+  if juego-terminado? or (not any? jugadores) [ stop ]
+
+  actualizar-jugador
+
+  mover-zarpazos
+
+  mover-laseres
+
+  actualizar-enemigos
+
+  revisar-interacciones
+
+  actualizar-particulas
+
+  no-display
+
+  dibujar-escena
+
+  display
+
+  tick
+
+  wait 0.03
+
+end
+
+
+
+to actualizar-enemigos
+
+  actualizar-fantasmas
+
+  actualizar-llorones
+
+  mover-lagrimas
+
+  actualizar-tornados-estaticos
+
+  mover-proyectiles-tornado
+
+  actualizar-embestidores
+
+  actualizar-jefes-gula
+
+  actualizar-ondas-choque
+
+  actualizar-bolsas-oro
+
+  actualizar-bolas-oro
+
+  actualizar-fantasmas-enjambre
+
+  actualizar-jefes-herejia
+
+  actualizar-crucifijos
+
+  actualizar-efectos-piso
+
+  actualizar-fantasmas-pasivos
+
+  actualizar-fantasmas-ira
+
+  actualizar-fantasmas-fraude
+
+  actualizar-jefes-limon
+
+  mover-proyectiles-limon
+
+end
+
+
+
+to revisar-interacciones
+
+  revisar-monedas
+
+  revisar-corazones
+
+  revisar-perks
+
+  revisar-tienda
+
+  revisar-puerta
+
+end
+
+
+
+; --- Carga de imágenes ---
+
+
+
+to-report cargar-img [ ruta ancho alto ]
+
+  ifelse file-exists? ruta [ report bitmap:scaled (bitmap:import ruta) ancho alto ] [ report nobody ]
+
+end
+
+
+
+to cargar-imagenes
+
+  set tam-asahi-px           round (patch-size * 2.4)
+
+  set tam-enemigo-px         round (patch-size * 2.3)
+
+  set tam-embestidor-px      round (patch-size * 3.0)
+
+  set tam-gula-px            round (patch-size * 4.0)
+
+  set tam-gula-mini-px       round (patch-size * 2.5)
+
+  set tam-marca-gula-px      round (patch-size * 4.2)
+
+  set tam-marca-gula-mini-px round (patch-size * 2.8)
+
+  set tam-herejia-px         round (patch-size * 3.6)
+
+  set tam-crucifijo-px       round (patch-size * 2.2)
+
+  set tam-marca-herejia-px   round (patch-size * 2.4)
+
+  set tam-explosion-px       round (patch-size * 3.2)
+
+  set tam-limon-px           round (patch-size * 3.0)
+
+  set tam-limon-gigante-px   round (patch-size * 4.6)
+
+  set tam-marca-limon-px     round (patch-size * 4.8)
+
+  set tam-ataque-px          round (patch-size * 1.4)
+
+  set tam-ataque-grande-px   round (patch-size * 2.1)
+
+  set tam-ataque-delgado-px  round (patch-size * 0.9)
+
+  set tam-laser-px           round (patch-size * 2.2)
+
+  set tam-bola-px            round (patch-size * 3.0)
+
+  set tam-moneda-px          round (patch-size * 1.2)
+
+  set tam-corazon-px         round (patch-size * 1.3)
+
+  set tam-perk-px            round (patch-size * 2.0)
+
+  set tam-perk-mano-px       round (patch-size * 1.1)
+
+  set tam-tienda-px          round (patch-size * 2.2)
+
+  set tam-jarron-px          round (patch-size * 1.8)
+
+  set tam-puerta-px          round (patch-size * 2.6)
+
+
+
+  cargar-sprites-asahi
+
+  cargar-fondos
+
+  cargar-sprites-enemigos
+
+  cargar-sprites-jefes
+
+  cargar-sprites-objetos
+
+end
+
+
+
+to cargar-sprites-asahi
+
+  set img-asahi-abajo         bitmap:scaled (bitmap:import "img/asahi-abajo.png") tam-asahi-px tam-asahi-px
+
+  set img-asahi-arriba        bitmap:scaled (bitmap:import "img/asahi-arriba.png") tam-asahi-px tam-asahi-px
+
+  set img-asahi-izq           bitmap:scaled (bitmap:import "img/asahi-izq.png") tam-asahi-px tam-asahi-px
+
+  set img-asahi-der           bitmap:scaled (bitmap:import "img/asahi-der.png") tam-asahi-px tam-asahi-px
+
+  set img-asahi-ataque-abajo  bitmap:scaled (bitmap:import "img/asahi-ataque-abajo.png") tam-asahi-px tam-asahi-px
+
+  set img-asahi-ataque-arriba bitmap:scaled (bitmap:import "img/asahi-ataque-arriba.png") tam-asahi-px tam-asahi-px
+
+  set img-asahi-ataque-izq    bitmap:scaled (bitmap:import "img/asahi-ataque-izq.png") tam-asahi-px tam-asahi-px
+
+  set img-asahi-ataque-der    bitmap:scaled (bitmap:import "img/asahi-ataque-der.png") tam-asahi-px tam-asahi-px
+
+
+
+  set img-asahi-abajo-2       cargar-img "img/asahi-abajo2.png"        tam-asahi-px tam-asahi-px
+
+  set img-asahi-arriba-2      cargar-img "img/asahi-arriba2.png"       tam-asahi-px tam-asahi-px
+
+  set img-asahi-izq-2         cargar-img "img/asahi-izq2.png"          tam-asahi-px tam-asahi-px
+
+  set img-asahi-der-2         cargar-img "img/asahi-der2.png"          tam-asahi-px tam-asahi-px
+
+  set img-asahi-brinco-abajo  cargar-img "img/asahi-brinco-abajo.png"  tam-asahi-px tam-asahi-px
+
+  set img-asahi-brinco-arriba cargar-img "img/asahi-brinco-arriba.png" tam-asahi-px tam-asahi-px
+
+  set img-asahi-brinco-izq    cargar-img "img/asahi-brinco-izq.png"    tam-asahi-px tam-asahi-px
+
+  set img-asahi-brinco-der    cargar-img "img/asahi-brinco-der.png"    tam-asahi-px tam-asahi-px
+
+end
+
+
+
+to cargar-fondos
+
+  let w round (world-width * patch-size)
+
+  let h round (world-height * patch-size)
+
+  set img-fondo-1     bitmap:scaled (bitmap:import "img/nivel1.png") w h
+
+  set img-fondo-2     cargar-img "img/nivel2.png"      w h
+
+  set img-fondo-perks cargar-img "img/fondo-perks.png" w h
+
+  set img-fondo-4     cargar-img "img/nivel4.png"      w h
+
+  set img-fondo-6     cargar-img "img/nivel6.png"      w h
+
+  set img-fondo-7     cargar-img "img/nivel7.png"      w h
+
+  set img-fondo-8     cargar-img "img/nivel8.png"      w h
+
+  set img-fondo-10    cargar-img "img/nivel10.png"     w h
+
+  set img-fondo-12    cargar-img "img/nivel12.png"     w h
+
+  set img-fondo-14    cargar-img "img/nivel14.png"     w h
+
+  set img-fondo-16    cargar-img "img/nivel16.png"     w h
+
+  set img-fondo-18    cargar-img "img/nivel18.png"     w h
+
+end
+
+
+
+to cargar-sprites-enemigos
+
+  ; Limbo y Lujuria
+
+  set img-fantasma-abajo            cargar-img "img/fantasma-abajo.png"            tam-enemigo-px tam-enemigo-px
+
+  set img-fantasma-arriba           cargar-img "img/fantasma-arriba.png"           tam-enemigo-px tam-enemigo-px
+
+  set img-fantasma-izq              cargar-img "img/fantasma-izq.png"              tam-enemigo-px tam-enemigo-px
+
+  set img-fantasma-der              cargar-img "img/fantasma-der.png"              tam-enemigo-px tam-enemigo-px
+
+  set img-lloron-abajo              cargar-img "img/lloron-abajo.png"              tam-enemigo-px tam-enemigo-px
+
+  set img-lloron-arriba             cargar-img "img/lloron-arriba.png"             tam-enemigo-px tam-enemigo-px
+
+  set img-lloron-izq                cargar-img "img/lloron-izq.png"                tam-enemigo-px tam-enemigo-px
+
+  set img-lloron-der                cargar-img "img/lloron-der.png"                tam-enemigo-px tam-enemigo-px
+
+  set img-lloron-ataque             cargar-img "img/lloron-ataque.png"             tam-enemigo-px tam-enemigo-px
+
+  set img-tornado-1                 cargar-img "img/tornado1.png"                  tam-enemigo-px tam-enemigo-px
+
+  set img-tornado-2                 cargar-img "img/tornado2.png"                  tam-enemigo-px tam-enemigo-px
+
+  set img-proyectil-tornado-1       cargar-img "img/proyectil-tornado1.png"        tam-ataque-px  tam-ataque-px
+
+  set img-proyectil-tornado-2       cargar-img "img/proyectil-tornado2.png"        tam-ataque-px  tam-ataque-px
+
+  set img-embestidor-mov1           cargar-img "img/embestidor-mov1.png"           tam-embestidor-px tam-embestidor-px
+
+  set img-embestidor-mov2           cargar-img "img/embestidor-mov2.png"           tam-embestidor-px tam-embestidor-px
+
+  set img-embestidor-cargando       cargar-img "img/embestidor-cargando.png"       tam-embestidor-px tam-embestidor-px
+
+  set img-embestidor-embiste-arriba cargar-img "img/embestidor-embiste-arriba.png" tam-embestidor-px tam-embestidor-px
+
+  set img-embestidor-embiste-abajo  cargar-img "img/embestidor-embiste-abajo.png"  tam-embestidor-px tam-embestidor-px
+
+  set img-embestidor-embiste-izq    cargar-img "img/embestidor-embiste-izq.png"    tam-embestidor-px tam-embestidor-px
+
+  set img-embestidor-embiste-der    cargar-img "img/embestidor-embiste-der.png"    tam-embestidor-px tam-embestidor-px
+
+
+
+  ; Avaricia (4 direcciones bolsa + izq/der bola)
+
+  set img-bolsa-oro-arriba cargar-img "img/bolsa-oro-arriba.png" tam-enemigo-px tam-enemigo-px
+
+  set img-bolsa-oro-abajo  cargar-img "img/bolsa-oro-abajo.png"  tam-enemigo-px tam-enemigo-px
+
+  set img-bolsa-oro-izq    cargar-img "img/bolsa-oro-izq.png"    tam-enemigo-px tam-enemigo-px
+
+  set img-bolsa-oro-der    cargar-img "img/bolsa-oro-der.png"    tam-enemigo-px tam-enemigo-px
+
+  set img-bola-oro-izq     cargar-img "img/bola-oro-izq.png"     tam-bola-px    tam-bola-px
+
+  set img-bola-oro-der     cargar-img "img/bola-oro-der.png"     tam-bola-px    tam-bola-px
+
+
+
+  ; Ira - Enjambre (4 direcciones normal + 4 enojado)
+
+  set img-enjambre-arriba         cargar-img "img/fantasma-enjambre-arriba.png"         tam-enemigo-px tam-enemigo-px
+
+  set img-enjambre-abajo          cargar-img "img/fantasma-enjambre-abajo.png"          tam-enemigo-px tam-enemigo-px
+
+  set img-enjambre-izq            cargar-img "img/fantasma-enjambre-izq.png"            tam-enemigo-px tam-enemigo-px
+
+  set img-enjambre-der            cargar-img "img/fantasma-enjambre-der.png"            tam-enemigo-px tam-enemigo-px
+
+  set img-enjambre-enojado-arriba cargar-img "img/fantasma-enjambre-enojado-arriba.png" tam-enemigo-px tam-enemigo-px
+
+  set img-enjambre-enojado-abajo  cargar-img "img/fantasma-enjambre-enojado-abajo.png"  tam-enemigo-px tam-enemigo-px
+
+  set img-enjambre-enojado-izq    cargar-img "img/fantasma-enjambre-enojado-izq.png"    tam-enemigo-px tam-enemigo-px
+
+  set img-enjambre-enojado-der    cargar-img "img/fantasma-enjambre-enojado-der.png"    tam-enemigo-px tam-enemigo-px
+
+
+
+  ; Violencia (4 direcciones pasivo, ira normal e ira furioso)
+
+  set img-pasivo-arriba      cargar-img "img/fantasma-pasivo-arriba.png"      tam-enemigo-px tam-enemigo-px
+
+  set img-pasivo-abajo       cargar-img "img/fantasma-pasivo-abajo.png"       tam-enemigo-px tam-enemigo-px
+
+  set img-pasivo-izq         cargar-img "img/fantasma-pasivo-izq.png"         tam-enemigo-px tam-enemigo-px
+
+  set img-pasivo-der         cargar-img "img/fantasma-pasivo-der.png"         tam-enemigo-px tam-enemigo-px
+
+  set img-ira-arriba         cargar-img "img/fantasma-ira-arriba.png"         tam-enemigo-px tam-enemigo-px
+
+  set img-ira-abajo          cargar-img "img/fantasma-ira-abajo.png"          tam-enemigo-px tam-enemigo-px
+
+  set img-ira-izq            cargar-img "img/fantasma-ira-izq.png"            tam-enemigo-px tam-enemigo-px
+
+  set img-ira-der            cargar-img "img/fantasma-ira-der.png"            tam-enemigo-px tam-enemigo-px
+
+  set img-ira-furioso-arriba cargar-img "img/fantasma-ira-furioso-arriba.png" tam-enemigo-px tam-enemigo-px
+
+  set img-ira-furioso-abajo  cargar-img "img/fantasma-ira-furioso-abajo.png"  tam-enemigo-px tam-enemigo-px
+
+  set img-ira-furioso-izq    cargar-img "img/fantasma-ira-furioso-izq.png"    tam-enemigo-px tam-enemigo-px
+
+  set img-ira-furioso-der    cargar-img "img/fantasma-ira-furioso-der.png"    tam-enemigo-px tam-enemigo-px
+
+
+
+  ; Fraude (4 direcciones acercándose + revelado + 4 direcciones huyendo)
+
+  set img-fraude-arriba         cargar-img "img/fraude-arriba.png"         tam-enemigo-px tam-enemigo-px
+
+  set img-fraude-abajo          cargar-img "img/fraude-abajo.png"          tam-enemigo-px tam-enemigo-px
+
+  set img-fraude-izq            cargar-img "img/fraude-izq.png"            tam-enemigo-px tam-enemigo-px
+
+  set img-fraude-der            cargar-img "img/fraude-der.png"            tam-enemigo-px tam-enemigo-px
+
+  set img-fraude-revelado       cargar-img "img/fraude-revelado.png"       tam-enemigo-px tam-enemigo-px
+
+  set img-fraude-huyendo-arriba cargar-img "img/fraude-huyendo-arriba.png" tam-enemigo-px tam-enemigo-px
+
+  set img-fraude-huyendo-abajo  cargar-img "img/fraude-huyendo-abajo.png"  tam-enemigo-px tam-enemigo-px
+
+  set img-fraude-huyendo-izq    cargar-img "img/fraude-huyendo-izq.png"    tam-enemigo-px tam-enemigo-px
+
+  set img-fraude-huyendo-der    cargar-img "img/fraude-huyendo-der.png"    tam-enemigo-px tam-enemigo-px
+
+
+
+  ; Proyectiles
+
+  set img-ataque-lloron               cargar-img "img/ataque-lloron.png"       tam-ataque-px         tam-ataque-px
+
+  set img-laser                       cargar-img "img/laser.png"               tam-laser-px          tam-laser-px
+
+  set img-ataque-asahi-arriba         cargar-img "img/ataque-asahi-arriba.png" tam-ataque-px         tam-ataque-px
+
+  set img-ataque-asahi-abajo          cargar-img "img/ataque-asahi-abajo.png"  tam-ataque-px         tam-ataque-px
+
+  set img-ataque-asahi-izq            cargar-img "img/ataque-asahi-izq.png"    tam-ataque-px         tam-ataque-px
+
+  set img-ataque-asahi-der            cargar-img "img/ataque-asahi-der.png"    tam-ataque-px         tam-ataque-px
+
+  set img-ataque-asahi-arriba-grande  cargar-img "img/ataque-asahi-arriba.png" tam-ataque-grande-px  tam-ataque-grande-px
+
+  set img-ataque-asahi-abajo-grande   cargar-img "img/ataque-asahi-abajo.png"  tam-ataque-grande-px  tam-ataque-grande-px
+
+  set img-ataque-asahi-izq-grande     cargar-img "img/ataque-asahi-izq.png"    tam-ataque-grande-px  tam-ataque-grande-px
+
+  set img-ataque-asahi-der-grande     cargar-img "img/ataque-asahi-der.png"    tam-ataque-grande-px  tam-ataque-grande-px
+
+  set img-ataque-asahi-arriba-delgado cargar-img "img/ataque-asahi-arriba.png" tam-ataque-delgado-px tam-ataque-delgado-px
+
+  set img-ataque-asahi-abajo-delgado  cargar-img "img/ataque-asahi-abajo.png"  tam-ataque-delgado-px tam-ataque-delgado-px
+
+  set img-ataque-asahi-izq-delgado    cargar-img "img/ataque-asahi-izq.png"    tam-ataque-delgado-px tam-ataque-delgado-px
+
+  set img-ataque-asahi-der-delgado    cargar-img "img/ataque-asahi-der.png"    tam-ataque-delgado-px tam-ataque-delgado-px
+
+end
+
+
+
+to cargar-sprites-jefes
+
+  set img-gula-estatica       cargar-img "img/gula-estatica.png"       tam-gula-px            tam-gula-px
+
+  set img-gula-caminando      cargar-img "img/gula-caminando.png"      tam-gula-px            tam-gula-px
+
+  set img-gula-cargando       cargar-img "img/gula-cargando.png"       tam-gula-px            tam-gula-px
+
+  set img-gula-cayendo        cargar-img "img/gula-cayendo.png"        tam-gula-px            tam-gula-px
+
+  set img-marca-gula          cargar-img "img/marca-gula.png"          tam-marca-gula-px      tam-marca-gula-px
+
+  set img-gula-estatica-mini  cargar-img "img/gula-estatica.png"       tam-gula-mini-px       tam-gula-mini-px
+
+  set img-gula-caminando-mini cargar-img "img/gula-caminando.png"      tam-gula-mini-px       tam-gula-mini-px
+
+  set img-gula-cargando-mini  cargar-img "img/gula-cargando.png"       tam-gula-mini-px       tam-gula-mini-px
+
+  set img-gula-cayendo-mini   cargar-img "img/gula-cayendo.png"        tam-gula-mini-px       tam-gula-mini-px
+
+  set img-marca-gula-mini     cargar-img "img/marca-gula.png"          tam-marca-gula-mini-px tam-marca-gula-mini-px
+
+  set img-herejia-rezando     cargar-img "img/herejia-rezando.png"     tam-herejia-px         tam-herejia-px
+
+  set img-herejia-enojado     cargar-img "img/herejia-enojado.png"     tam-herejia-px         tam-herejia-px
+
+  set img-herejia-cansado     cargar-img "img/herejia-cansado.png"     tam-herejia-px         tam-herejia-px
+
+  set img-crucifijo           cargar-img "img/crucifijo.png"           tam-crucifijo-px       tam-crucifijo-px
+
+  set img-marca-herejia       cargar-img "img/marca-herejia.png"       tam-marca-herejia-px   tam-marca-herejia-px
+
+  set img-explosion-crucifijo cargar-img "img/explosion-crucifijo.png" tam-explosion-px       tam-explosion-px
+
+
+
+  ; Demonio Limón (4 direcciones por fase + salto/caída en fase 3)
+
+  set img-limon-f1-arriba     cargar-img "img/limon-fase1-arriba.png"   tam-limon-px         tam-limon-px
+
+  set img-limon-f1-abajo      cargar-img "img/limon-fase1-abajo.png"    tam-limon-px         tam-limon-px
+
+  set img-limon-f1-izq        cargar-img "img/limon-fase1-izq.png"      tam-limon-px         tam-limon-px
+
+  set img-limon-f1-der        cargar-img "img/limon-fase1-der.png"      tam-limon-px         tam-limon-px
+
+  set img-limon-f2-arriba     cargar-img "img/limon-fase2-arriba.png"   tam-limon-px         tam-limon-px
+
+  set img-limon-f2-abajo      cargar-img "img/limon-fase2-abajo.png"    tam-limon-px         tam-limon-px
+
+  set img-limon-f2-izq        cargar-img "img/limon-fase2-izq.png"      tam-limon-px         tam-limon-px
+
+  set img-limon-f2-der        cargar-img "img/limon-fase2-der.png"      tam-limon-px         tam-limon-px
+
+  set img-limon-f3-arriba     cargar-img "img/limon-fase3-arriba.png"   tam-limon-gigante-px tam-limon-gigante-px
+
+  set img-limon-f3-abajo      cargar-img "img/limon-fase3-abajo.png"    tam-limon-gigante-px tam-limon-gigante-px
+
+  set img-limon-f3-izq        cargar-img "img/limon-fase3-izq.png"      tam-limon-gigante-px tam-limon-gigante-px
+
+  set img-limon-f3-der        cargar-img "img/limon-fase3-der.png"      tam-limon-gigante-px tam-limon-gigante-px
+
+  set img-limon-f3-cargando   cargar-img "img/limon-fase3-cargando.png" tam-limon-gigante-px tam-limon-gigante-px
+
+  set img-limon-f3-cayendo    cargar-img "img/limon-fase3-cayendo.png"  tam-limon-gigante-px tam-limon-gigante-px
+
+  set img-marca-limon         cargar-img "img/marca-limon.png"          tam-marca-limon-px   tam-marca-limon-px
+
+  set img-ataque-limon        cargar-img "img/ataque-limon.png"         tam-ataque-px        tam-ataque-px
+
+  set img-fuego-limon         cargar-img "img/fuego-limon.png"          tam-ataque-px        tam-ataque-px
+
+end
+
+
+
+to cargar-sprites-objetos
+
+  set img-portal           cargar-img "img/portal.png"           tam-puerta-px  tam-puerta-px
+
+  set img-portal-2         cargar-img "img/portal2.png"          tam-puerta-px  tam-puerta-px
+
+  set img-portal-final     cargar-img "img/portal-final.png"     tam-puerta-px  tam-puerta-px
+
+  set img-portal-final-2   cargar-img "img/portal-final2.png"    tam-puerta-px  tam-puerta-px
+
+  set img-moneda           cargar-img "img/moneda.png"           tam-moneda-px  tam-moneda-px
+
+  set img-corazon          cargar-img "img/vida.png"             tam-corazon-px tam-corazon-px
+
+  set img-jarron           cargar-img "img/jarron.png"           tam-jarron-px  tam-jarron-px
+
+  set img-perk-dano        cargar-img "img/perk-dano.png"        tam-perk-px    tam-perk-px
+
+  set img-perk-velocidad   cargar-img "img/perk-velocidad.png"   tam-perk-px    tam-perk-px
+
+  set img-perk-vida        cargar-img "img/perk-vida.png"        tam-perk-px    tam-perk-px
+
+  set img-perk-rango       cargar-img "img/perk-rango.png"       tam-perk-px    tam-perk-px
+
+  set img-perk-cadencia    cargar-img "img/perk-cadencia.png"    tam-perk-px    tam-perk-px
+
+  set img-perk-area        cargar-img "img/perk-area.png"        tam-perk-px    tam-perk-px
+
+  set img-perk-escopeta    cargar-img "img/perk-escopeta.png"    tam-perk-px    tam-perk-px
+
+  set img-perk-largo       cargar-img "img/perk-largo.png"       tam-perk-px    tam-perk-px
+
+  set img-perk-9-vidas     cargar-img "img/perk-9-vidas.png"     tam-perk-px    tam-perk-px
+
+  set img-tienda-laser     cargar-img "img/tienda-laser.png"     tam-tienda-px  tam-tienda-px
+
+  set img-tienda-brujula   cargar-img "img/tienda-brujula.png"   tam-tienda-px  tam-tienda-px
+
+  set img-tienda-implosion cargar-img "img/tienda-implosion.png" tam-tienda-px  tam-tienda-px
+
+  set img-tienda-pildora   cargar-img "img/tienda-pildora.png"   tam-tienda-px  tam-tienda-px
+
+end
+
+
+
+; --- Dibujado de escena ---
+
+
+
+to dibujar-sprite [ imagen x y tam-px ]
+
+  let px ((x - min-pxcor + 0.5) * patch-size) - (tam-px / 2)
+
+  let py ((max-pycor - y + 0.5) * patch-size) - (tam-px / 2)
+
+  bitmap:copy-to-drawing imagen px py
+
+end
+
+
+
+to dibujar-escena
+
+  clear-drawing
+
+  if img-fondo-actual != nobody [ bitmap:copy-to-drawing img-fondo-actual 0 0 ]
+
+
+
+  dibujar-coleccionables
+
+  dibujar-limbo
+
+  dibujar-lujuria
+
+  dibujar-gula
+
+  dibujar-avaricia
+
+  dibujar-ira
+
+  dibujar-herejia
+
+  dibujar-violencia
+
+  dibujar-fraude
+
+  dibujar-limon
+
+  dibujar-proyectiles
+
+  dibujar-asahi
+
+end
+
+
+
+to dibujar-coleccionables
+
+  if puerta-abierta? [
+
+    let img-p nobody
+
+    ifelse nivel-actual = 18 and img-portal-final != nobody [
+
+      set img-p ifelse-value (img-portal-final-2 != nobody and ticks mod 10 < 5) [ img-portal-final-2 ] [ img-portal-final ]
+
+    ] [
+
+      if img-portal != nobody [
+
+        set img-p ifelse-value (img-portal-2 != nobody and ticks mod 10 < 5) [ img-portal-2 ] [ img-portal ]
+
+      ]
+
+    ]
+
+    if img-p != nobody [ ask puertas [ dibujar-sprite img-p xcor ycor tam-puerta-px ] ]
+
+  ]
+
+  if img-jarron  != nobody [ ask jarrones  [ dibujar-sprite img-jarron  xcor ycor tam-jarron-px ] ]
+
+  if img-moneda  != nobody [ ask monedas   [ dibujar-sprite img-moneda  xcor ycor tam-moneda-px ] ]
+
+  if img-corazon != nobody [ ask corazones [ dibujar-sprite img-corazon xcor ycor tam-corazon-px ] ]
+
+  ask perks [
+
+    let img-p obtener-sprite-perk tipo-perk
+
+    if img-p != nobody [ dibujar-sprite img-p xcor ycor tam-perk-px ]
+
+  ]
+
+  ask objetos-tienda [
+
+    let img-t obtener-sprite-tienda tipo-objeto
+
+    if img-t != nobody [ dibujar-sprite img-t xcor ycor tam-tienda-px ]
+
+  ]
+
+end
+
+
+
+to-report obtener-sprite-perk [ tipo ]
+
+  if tipo = "dano"      [ report img-perk-dano ]
+
+  if tipo = "velocidad" [ report img-perk-velocidad ]
+
+  if tipo = "vida"      [ report img-perk-vida ]
+
+  if tipo = "rango"     [ report img-perk-rango ]
+
+  if tipo = "cadencia"  [ report img-perk-cadencia ]
+
+  if tipo = "area"      [ report img-perk-area ]
+
+  if tipo = "escopeta"  [ report img-perk-escopeta ]
+
+  if tipo = "largo"     [ report img-perk-largo ]
+
+  if tipo = "9-vidas"   [ report img-perk-9-vidas ]
+
+  report nobody
+
+end
+
+
+
+to-report obtener-sprite-tienda [ tipo ]
+
+  if tipo = "laser"          [ report img-tienda-laser ]
+
+  if tipo = "brujula"        [ report img-tienda-brujula ]
+
+  if tipo = "implosion"      [ report img-tienda-implosion ]
+
+  if tipo = "pildora"        [ report img-tienda-pildora ]
+
+  if tipo = "stat-dano"      [ report img-perk-dano ]
+
+  if tipo = "stat-velocidad" [ report img-perk-velocidad ]
+
+  if tipo = "stat-cadencia"  [ report img-perk-cadencia ]
+
+  if tipo = "stat-vida"      [ report img-perk-vida ]
+
+  if tipo = "stat-rango"     [ report img-perk-rango ]
+
+  report nobody
+
+end
+
+
+
+to dibujar-limbo
+
+  if img-fantasma-abajo != nobody [
+
+    ask fantasmas [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+        dibujar-sprite (sprite-dir dir-vista img-fantasma-arriba img-fantasma-abajo img-fantasma-izq img-fantasma-der) xcor ycor tam-enemigo-px
+
+      ]
+
+    ]
+
+  ]
+
+  if img-lloron-abajo != nobody [
+
+    ask llorones [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+        let img-l ifelse-value (tiempo-ataque-lloron > 0 and img-lloron-ataque != nobody) [ img-lloron-ataque ] [
+
+          sprite-dir dir-vista img-lloron-arriba img-lloron-abajo img-lloron-izq img-lloron-der
+
+        ]
+
+        dibujar-sprite img-l xcor ycor tam-enemigo-px
+
+      ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to dibujar-lujuria
+
+  if img-tornado-1 != nobody [
+
+    ask tornados-estaticos [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+        dibujar-sprite (ifelse-value (img-tornado-2 != nobody and ticks mod 8 < 4) [ img-tornado-2 ] [ img-tornado-1 ]) xcor ycor tam-enemigo-px
+
+      ]
+
+    ]
+
+  ]
+
+  if img-proyectil-tornado-1 != nobody [
+
+    ask proyectiles-tornado [
+
+      dibujar-sprite (ifelse-value (img-proyectil-tornado-2 != nobody and ticks mod 6 < 3) [ img-proyectil-tornado-2 ] [ img-proyectil-tornado-1 ]) xcor ycor tam-ataque-px
+
+    ]
+
+  ]
+
+  if img-embestidor-mov1 != nobody [
+
+    ask embestidores [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [ dibujar-sprite (obtener-sprite-embestidor) xcor ycor tam-embestidor-px ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to-report obtener-sprite-embestidor
+
+  if estado = "cargando" and img-embestidor-cargando != nobody [ report img-embestidor-cargando ]
+
+  if estado = "embistiendo" [
+
+    let img-dir sprite-dir dir-vista img-embestidor-embiste-arriba img-embestidor-embiste-abajo img-embestidor-embiste-izq img-embestidor-embiste-der
+
+    if img-dir != nobody [ report img-dir ]
+
+  ]
+
+  report ifelse-value (img-embestidor-mov2 != nobody and ticks mod 10 < 5) [ img-embestidor-mov2 ] [ img-embestidor-mov1 ]
+
+end
+
+
+
+to dibujar-gula
+
+  ask jefes-gula [
+
+    if estado = "saltando" and img-marca-gula != nobody [
+
+      dibujar-sprite (ifelse-value (fase = 1) [ img-marca-gula ] [ img-marca-gula-mini ]) xcor ycor (ifelse-value (fase = 1) [ tam-marca-gula-px ] [ tam-marca-gula-mini-px ])
+
+    ]
+
+    if img-gula-estatica != nobody and (tiempo-golpe = 0 or ticks mod 2 = 0) [
+
+      let img-g obtener-sprite-gula
+
+      let altura ifelse-value (estado = "saltando") [ timer-estado * 0.35 ] [ 0 ]
+
+      if img-g != nobody [ dibujar-sprite img-g xcor (ycor + altura) (ifelse-value (fase = 1) [ tam-gula-px ] [ tam-gula-mini-px ]) ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to-report obtener-sprite-gula
+
+  let est ifelse-value (fase = 1) [ img-gula-estatica ]  [ img-gula-estatica-mini ]
+
+  let cam ifelse-value (fase = 1) [ img-gula-caminando ] [ img-gula-caminando-mini ]
+
+  let car ifelse-value (fase = 1) [ img-gula-cargando ]  [ img-gula-cargando-mini ]
+
+  let cay ifelse-value (fase = 1) [ img-gula-cayendo ]   [ img-gula-cayendo-mini ]
+
+  if estado = "preparando" and car != nobody [ report car ]
+
+  if estado = "saltando"   and cay != nobody [ report cay ]
+
+  if cam != nobody and ticks mod 12 < 6      [ report cam ]
+
+  report est
+
+end
+
+
+
+to dibujar-avaricia
+
+  if img-bolsa-oro-abajo != nobody [
+
+    ask bolsas-oro [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+        dibujar-sprite (sprite-dir dir-vista img-bolsa-oro-arriba img-bolsa-oro-abajo img-bolsa-oro-izq img-bolsa-oro-der) xcor ycor tam-enemigo-px
+
+      ]
+
+    ]
+
+  ]
+
+  if img-bola-oro-der != nobody [
+
+    ask bolas-oro [
+
+      let img-b ifelse-value (dir-x < 0 and img-bola-oro-izq != nobody) [ img-bola-oro-izq ] [ img-bola-oro-der ]
+
+      dibujar-sprite img-b xcor ycor tam-bola-px
+
+    ]
+
+  ]
+
+end
+
+
+
+to dibujar-ira
+
+  if img-enjambre-abajo != nobody [
+
+    ask fantasmas-enjambre [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+        let img-e ifelse-value (enojado? and img-enjambre-enojado-abajo != nobody) [
+
+          sprite-dir dir-vista img-enjambre-enojado-arriba img-enjambre-enojado-abajo img-enjambre-enojado-izq img-enjambre-enojado-der
+
+        ] [
+
+          sprite-dir dir-vista img-enjambre-arriba img-enjambre-abajo img-enjambre-izq img-enjambre-der
+
+        ]
+
+        dibujar-sprite img-e xcor ycor tam-enemigo-px
+
+      ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to dibujar-herejia
+
+  if img-herejia-rezando != nobody [
+
+    ask jefes-herejia [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+        let img-h img-herejia-rezando
+
+        if estado = "bombardeo" and img-herejia-enojado != nobody [ set img-h img-herejia-enojado ]
+
+        if estado = "cansado"   and img-herejia-cansado != nobody [ set img-h img-herejia-cansado ]
+
+        dibujar-sprite img-h xcor ycor tam-herejia-px
+
+      ]
+
+    ]
+
+  ]
+
+  if img-marca-herejia       != nobody [ ask crucifijos [ dibujar-sprite img-marca-herejia xcor ycor tam-marca-herejia-px ] ]
+
+  if img-crucifijo           != nobody [ ask crucifijos [ dibujar-sprite img-crucifijo xcor (ycor + timer-caida * 0.45) tam-crucifijo-px ] ]
+
+  if img-explosion-crucifijo != nobody [ ask efectos-piso with [ tipo-efecto = "explosion-crucifijo" ] [ dibujar-sprite img-explosion-crucifijo xcor ycor tam-explosion-px ] ]
+
+end
+
+
+
+to dibujar-violencia
+
+  if img-pasivo-abajo != nobody [
+
+    ask fantasmas-pasivos [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+        dibujar-sprite (sprite-dir dir-vista img-pasivo-arriba img-pasivo-abajo img-pasivo-izq img-pasivo-der) xcor ycor tam-enemigo-px
+
+      ]
+
+    ]
+
+  ]
+
+  if img-ira-abajo != nobody [
+
+    ask fantasmas-ira [
+
+      if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+        let img-i ifelse-value (estado = "furioso" and img-ira-furioso-abajo != nobody) [
+
+          sprite-dir dir-vista img-ira-furioso-arriba img-ira-furioso-abajo img-ira-furioso-izq img-ira-furioso-der
+
+        ] [
+
+          sprite-dir dir-vista img-ira-arriba img-ira-abajo img-ira-izq img-ira-der
+
+        ]
+
+        dibujar-sprite img-i xcor ycor tam-enemigo-px
+
+      ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to dibujar-fraude
+
+  ask fantasmas-fraude [
+
+    if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+      let img-fr nobody
+
+      if estado = "revelando" [ set img-fr img-fraude-revelado ]
+
+      if estado = "huyendo" and img-fraude-huyendo-abajo != nobody [
+
+        set img-fr sprite-dir dir-vista img-fraude-huyendo-arriba img-fraude-huyendo-abajo img-fraude-huyendo-izq img-fraude-huyendo-der
+
+      ]
+
+      if img-fr = nobody and img-fraude-abajo != nobody [
+
+        set img-fr sprite-dir dir-vista img-fraude-arriba img-fraude-abajo img-fraude-izq img-fraude-der
+
+      ]
+
+      if img-fr != nobody [ dibujar-sprite img-fr xcor ycor tam-enemigo-px ]
+
+      if estado = "acercando" [
+
+        let img-mano obtener-sprite-perk perk-falsa
+
+        if img-mano != nobody [ dibujar-sprite (bitmap:scaled img-mano tam-perk-mano-px tam-perk-mano-px) (xcor + 0.7) (ycor - 0.2) tam-perk-mano-px ]
+
+      ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to dibujar-limon
+
+  ask jefes-limon [
+
+    if fase = 3 and estado = "saltando" and img-marca-limon != nobody [ dibujar-sprite img-marca-limon xcor ycor tam-marca-limon-px ]
+
+    if tiempo-golpe = 0 or ticks mod 2 = 0 [
+
+      let img-l nobody
+
+      if fase = 1 and img-limon-f1-abajo != nobody [ set img-l sprite-dir dir-vista img-limon-f1-arriba img-limon-f1-abajo img-limon-f1-izq img-limon-f1-der ]
+
+      if fase = 2 and img-limon-f2-abajo != nobody [ set img-l sprite-dir dir-vista img-limon-f2-arriba img-limon-f2-abajo img-limon-f2-izq img-limon-f2-der ]
+
+      if fase = 3 [
+
+        if img-limon-f3-abajo != nobody [ set img-l sprite-dir dir-vista img-limon-f3-arriba img-limon-f3-abajo img-limon-f3-izq img-limon-f3-der ]
+
+        if estado = "preparando" and img-limon-f3-cargando != nobody [ set img-l img-limon-f3-cargando ]
+
+        if estado = "saltando"   and img-limon-f3-cayendo  != nobody [ set img-l img-limon-f3-cayendo ]
+
+      ]
+
+      let altura ifelse-value (fase = 3 and estado = "saltando") [ timer-estado * 0.4 ] [ 0 ]
+
+      if img-l != nobody [ dibujar-sprite img-l xcor (ycor + altura) (ifelse-value (fase = 3) [ tam-limon-gigante-px ] [ tam-limon-px ]) ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to dibujar-proyectiles
+
+  if img-ataque-lloron != nobody [ ask lagrimas [ dibujar-sprite img-ataque-lloron xcor ycor tam-ataque-px ] ]
+
+  if img-laser         != nobody [ ask laseres  [ dibujar-sprite img-laser         xcor ycor tam-laser-px ] ]
+
+  ask proyectiles-limon [
+
+    let img-pl ifelse-value (tipo-proyectil = "fuego") [ img-fuego-limon ] [ img-ataque-limon ]
+
+    if img-pl != nobody [ dibujar-sprite img-pl xcor ycor tam-ataque-px ]
+
+  ]
+
+  if img-ataque-asahi-abajo != nobody [
+
+    ask zarpazos [
+
+      let dir angulo-a-direccion heading
+
+      let img-z sprite-dir dir img-ataque-asahi-arriba img-ataque-asahi-abajo img-ataque-asahi-izq img-ataque-asahi-der
+
+      let tam-z tam-ataque-px
+
+      if es-grande?  [ set img-z sprite-dir dir img-ataque-asahi-arriba-grande  img-ataque-asahi-abajo-grande  img-ataque-asahi-izq-grande  img-ataque-asahi-der-grande  set tam-z tam-ataque-grande-px ]
+
+      if es-delgado? [ set img-z sprite-dir dir img-ataque-asahi-arriba-delgado img-ataque-asahi-abajo-delgado img-ataque-asahi-izq-delgado img-ataque-asahi-der-delgado set tam-z tam-ataque-delgado-px ]
+
+      if img-z != nobody [ dibujar-sprite img-z xcor ycor tam-z ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to dibujar-asahi
+
+  if not any? jugadores [ stop ]
+
+  let j one-of jugadores
+
+  if [invulnerable] of j > 0 and (ticks mod 4 < 2) [ stop ]
+
+
+
+  let img-actual obtener-sprite-asahi j
+
+  let usa-frame-2? ([se-movio?] of j and img-asahi-abajo-2 != nobody)
+
+  let salto-y ifelse-value ([se-movio?] of j and not usa-frame-2? and [tiempo-brinco] of j = 0 and ticks mod 6 < 3) [ 0.16 ] [ 0 ]
+
+  dibujar-sprite img-actual ([xcor] of j) (([ycor] of j) + salto-y) tam-asahi-px
+
+end
+
+
+
+to-report obtener-sprite-asahi [ j ]
+
+  let dir [dir-vista] of j
+
+  if [tiempo-brinco] of j > 0 [
+
+    let img-b sprite-dir dir img-asahi-brinco-arriba img-asahi-brinco-abajo img-asahi-brinco-izq img-asahi-brinco-der
+
+    if img-b != nobody [ report img-b ]
+
+  ]
+
+  if [tiempo-ataque] of j > 0 [
+
+    report sprite-dir ([dir-ataque] of j) img-asahi-ataque-arriba img-asahi-ataque-abajo img-asahi-ataque-izq img-asahi-ataque-der
+
+  ]
+
+  if [se-movio?] of j and (ticks mod 8 < 4) [
+
+    let img-paso sprite-dir dir img-asahi-arriba-2 img-asahi-abajo-2 img-asahi-izq-2 img-asahi-der-2
+
+    if img-paso != nobody [ report img-paso ]
+
+  ]
+
+  report sprite-dir dir img-asahi-arriba img-asahi-abajo img-asahi-izq img-asahi-der
+
+end
+
+
+
+to-report sprite-dir [ dir arr aba izq der ]
+
+  if dir = 0   and arr != nobody [ report arr ]
+
+  if dir = 90  and der != nobody [ report der ]
+
+  if dir = 270 and izq != nobody [ report izq ]
+
+  report aba
+
+end
+
+
+
+; --- Dificultad balanceada, física y combate ---
+
+
+
+to-report escalar-vida [ vida-base ]
+
+  report max (list 1 (round (vida-base * 1.28 * (1 + (dificultad-actual - 1) * 0.43))))
+
+end
+
+
+
+to-report escalar-velocidad [ vel-base ]
+
+  report vel-base * 1.24 * (1 + (dificultad-actual - 1) * 0.19)
+
+end
+
+
+
+to-report escalar-cooldown [ cd-base ]
+
+  report max (list 8 (round (cd-base / (1.24 * (1 + (dificultad-actual - 1) * 0.17)))))
+
+end
+
+
+
+to-report angulo-a-direccion [ ang ]
+
+  if ang >= 315 or ang < 45   [ report 0 ]
+
+  if ang >= 45 and ang < 135  [ report 90 ]
+
+  if ang >= 135 and ang < 225 [ report 180 ]
+
+  report 270
+
+end
+
+
+
+to mover-con-colision [ vx vy ]
+
+  let dest-x patch (xcor + vx) ycor
+
+  if dest-x != nobody and (not [es-pared?] of dest-x) [ set xcor (xcor + vx) ]
+
+  let dest-y patch xcor (ycor + vy)
+
+  if dest-y != nobody and (not [es-pared?] of dest-y) [ set ycor (ycor + vy) ]
+
+end
+
+
+
+to huir-de-jugador [ presa vel ]
+
+  if presa = nobody [ stop ]
+
+  if timer-escape > 0 [
+
+    set timer-escape timer-escape - 1
+
+    ifelse distancexy escape-x escape-y > 1.5 [
+
+      let ang-esc towardsxy escape-x escape-y
+
+      set dir-vista angulo-a-direccion ang-esc
+
+      mover-con-colision ((sin ang-esc) * vel) ((cos ang-esc) * vel)
+
+    ] [ set timer-escape 0 ]
+
+    stop
+
+  ]
+
+  let cerca-x (abs xcor >= max-pxcor - 3.2)
+
+  let cerca-y (abs ycor >= max-pycor - 3.2)
+
+  if (cerca-x and cerca-y) or ((cerca-x or cerca-y) and distance presa < 8) [
+
+    set timer-escape 45
+
+    set escape-x ifelse-value (xcor >= 0) [ min-pxcor + 5 ] [ max-pxcor - 5 ]
+
+    set escape-y ifelse-value (ycor >= 0) [ min-pycor + 5 ] [ max-pycor - 5 ]
+
+    let ang-esc towardsxy escape-x escape-y
+
+    set dir-vista angulo-a-direccion ang-esc
+
+    mover-con-colision ((sin ang-esc) * vel) ((cos ang-esc) * vel)
+
+    stop
+
+  ]
+
+  if distance presa > 0.05 [
+
+    let ang-huida ((towards presa) + 180) mod 360
+
+    set dir-vista angulo-a-direccion ang-huida
+
+    mover-con-colision ((sin ang-huida) * vel) ((cos ang-huida) * vel)
+
+  ]
+
+end
+
+
+
+to-report enemigos-vulnerables
+
+  let gula-vuln    jefes-gula with [ estado != "saltando" ]
+
+  let herejia-vuln jefes-herejia with [ estado != "bombardeo" ]
+
+  let limon-vuln   jefes-limon with [ estado != "saltando" ]
+
+  report (turtle-set fantasmas llorones tornados-estaticos embestidores gula-vuln bolsas-oro
+
+                     fantasmas-enjambre herejia-vuln fantasmas-pasivos fantasmas-ira
+
+                     fantasmas-fraude limon-vuln)
+
+end
+
+
+
+to recibir-impacto [ golpe color-chispa ]
+
+  ifelse breed = fantasmas-fraude [
+
+    set vida-enemigo vida-enemigo - 1
+
+    if vida-enemigo = 1 [ set timer-boost 45 generar-particulas xcor ycor yellow 8 ]
+
+  ] [
+
+    set vida-enemigo vida-enemigo - golpe
+
+  ]
+
+  set tiempo-golpe 5
+
+  generar-particulas xcor ycor color-chispa 4
+
+
+
+  if breed = bolsas-oro and monedas-soltadas < 5 [
+
+    set monedas-soltadas monedas-soltadas + 1
+
+    soltar-moneda-segura xcor ycor
+
+  ]
+
+  if breed = fantasmas-enjambre [ ask fantasmas-enjambre [ set enojado? true ] ]
+
+
+
+  if breed = jefes-herejia [
+
+    if estado = "rezando" [
+
+      set estado "bombardeo"
+
+      set timer-estado 315
+
+      set cooldown-ataque-jefe 10
+
+      generar-particulas xcor ycor red 14
+
+    ]
+
+    if estado = "cansado" [
+
+      set dano-en-fase dano-en-fase + golpe
+
+      if vida-enemigo > 0 and dano-en-fase >= (vida-max-jefe / 3) [
+
+        set estado "bombardeo"
+
+        set timer-estado 315
+
+        set cooldown-ataque-jefe 10
+
+        set dano-en-fase 0
+
+        generar-particulas xcor ycor red 14
+
+      ]
+
+    ]
+
+  ]
+
+  if vida-enemigo <= 0 [ procesar-muerte-enemigo ]
+
+end
+
+
+
+to procesar-muerte-enemigo
+
+  generar-particulas xcor ycor violet 10
+
+
+
+  if breed = jefes-limon [
+
+    if fase = 1 [
+
+      set fase 2 set vida-max-jefe 42 set vida-enemigo 42 set vel-enemigo 0.25
+
+      set timer-estado 45 set cooldown-ataque 60 set estado "huyendo"
+
+      generar-particulas xcor ycor yellow 18
+
+      stop
+
+    ]
+
+    if fase = 2 [
+
+      set fase 3 set vida-max-jefe 55 set vida-enemigo 55 set vel-enemigo 0.23
+
+      set size 4.5 set estado "persiguiendo" set cooldown-ataque 24 set radio-area 5.5
+
+      generar-particulas xcor ycor red 22
+
+      stop
+
+    ]
+
+    ask fantasmas [ die ]
+
+    ask proyectiles-limon [ die ]
+
+    soltar-9-vidas xcor ycor
+
+    die
+
+  ]
+
+
+
+  ifelse breed = jefes-gula and fase = 1 [
+
+    dividir-jefe-gula
+
+  ] [
+
+    if breed = fantasmas-fraude and random 100 < 10 [ soltar-perk-drop xcor ycor perk-falsa ]
+
+    if breed != bolsas-oro and breed != fantasmas-pasivos [
+
+      intentar-soltar-moneda xcor ycor
+
+      ifelse breed = fantasmas [
+
+        if random 100 < 7 [ soltar-vida-segura xcor ycor ]
+
+      ] [
+
+        intentar-soltar-vida xcor ycor
+
+      ]
+
+    ]
+
+  ]
+
+  die
+
+end
+
+
+
+to soltar-perk-drop [ px py tipo ]
+
+  hatch-perks 1 [
+
+    setxy px py set shape "star"
+
+    set size ifelse-value ((obtener-sprite-perk tipo) != nobody) [ 0.01 ] [ 1.8 ]
+
+    set color yellow set tipo-perk tipo set es-drop? true
+
+    set label (word "Perk: " tipo) set label-color white
+
+  ]
+
+end
+
+
+
+to soltar-9-vidas [ px py ]
+
+  hatch-perks 1 [
+
+    setxy px py set shape "star"
+
+    set size ifelse-value (img-perk-9-vidas != nobody) [ 0.01 ] [ 2.2 ]
+
+    set color yellow set tipo-perk "9-vidas" set es-drop? true
+
+    set label "Las 9 Vidas" set label-color yellow
+
+  ]
+
+end
+
+
+
+to romper-jarron
+
+  generar-particulas xcor ycor brown 6
+
+  if random 100 < 20 [ soltar-moneda-segura xcor ycor ]
+
+  die
+
+end
+
+
+
+; --- Jugador (Asahi), Brinco Gatuno y habilidades ---
+
+
+
+to crear-asahi
+
+  create-jugadores 1 [
+
+    hide-turtle set size 1.8 set vidas 5 set vidas-max 5 set velocidad 0.28
+
+    set dano 1 set rango-ataque 15 set cooldown-max 11 set tiene-area? false set estilo-ataque "normal"
+
+    set veces-dano 0 set veces-vel 0 set veces-vida 0 set veces-rango 0 set veces-cadencia 0
+
+    set cooldown-ataque 0 set invulnerable 0 set invulnerable-brinco 0 set tiempo-ataque 0
+
+    set se-movio? false set dir-ataque 0 set dir-vista 180
+
+    set tiempo-brinco 0 set cooldown-brinco 0 set dir-brinco 0
+
+    set objeto-equipado "ninguno" set cooldown-objeto 0 set tiempo-brujula 0
+
+    set habilidad-q "ninguna" set cooldown-q 0 set tiempo-pildora 0
+
+  ]
+
+end
+
+
+
+to mover-arriba    apuntar-y-atacar 0   end
+
+to mover-abajo     apuntar-y-atacar 180 end
+
+to mover-izquierda apuntar-y-atacar 270 end
+
+to mover-derecha   apuntar-y-atacar 90  end
+
+
+
+to apuntar-y-atacar [ direccion ]
+
+  if juego-terminado? [ stop ]
+
+  ask jugadores [ set dir-ataque direccion set dir-vista direccion set heading direccion ]
+
+  atacar
+
+end
+
+
+
+to atacar
+
+  if juego-terminado? [ stop ]
+
+  ask jugadores [
+
+    if cooldown-ataque > 0 [ stop ]
+
+    set cooldown-ataque cooldown-max
+
+    set tiempo-ataque 6
+
+    ifelse estilo-ataque = "escopeta" [
+
+      let rango-corto max (list 6 (round (rango-ataque * 0.6)))
+
+      foreach (list -18 0 18) [ desvio -> crear-zarpazo ((dir-ataque + desvio) mod 360) rango-corto tiene-area? false ]
+
+    ] [
+
+      ifelse estilo-ataque = "largo" [
+
+        crear-zarpazo dir-ataque (round (rango-ataque * 1.7)) false true
+
+      ] [
+
+        crear-zarpazo dir-ataque rango-ataque tiene-area? false
+
+      ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to crear-zarpazo [ dir-disparo mi-rango es-g? es-d? ]
+
+  let mi-dano ifelse-value (tiempo-pildora > 0) [ dano + 1.5 ] [ dano ]
+
+  let mi-busqueda ifelse-value (tiempo-brujula > 0) [ 7 ] [ 0 ]
+
+  hatch-zarpazos 1 [
+
+    ifelse img-ataque-asahi-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "arrow" set color ifelse-value (mi-busqueda > 0) [ yellow ] [ cyan ]
+
+    set size ifelse-value es-d? [ 0.9 ] [ ifelse-value es-g? [ 2.3 ] [ 1.5 ] ]
+
+    set heading dir-disparo set dano-zarpazo mi-dano set alcance mi-rango
+
+    set es-grande? es-g? set es-delgado? es-d? set tiempo-busqueda mi-busqueda
+
+  ]
+
+end
+
+
+
+to iniciar-brinco-gatuno
+
+  set cooldown-brinco 32
+
+  set tiempo-brinco 8
+
+  set invulnerable-brinco 15
+
+  ifelse mouse-inside? and distancexy mouse-xcor mouse-ycor > 0.1 [
+
+    set dir-brinco towardsxy mouse-xcor mouse-ycor
+
+  ] [ set dir-brinco dir-vista ]
+
+  set dir-vista angulo-a-direccion dir-brinco
+
+  generar-particulas xcor ycor white 6
+
+end
+
+
+
+to usar-objeto
+
+  if juego-terminado? [ stop ]
+
+  ask jugadores [
+
+    if objeto-equipado = "ninguno" or cooldown-objeto > 0 [ stop ]
+
+    set cooldown-objeto 950
+
+    if objeto-equipado = "laser" [ disparar-laser ]
+
+    if objeto-equipado = "brujula" [ set tiempo-brujula 200 generar-particulas xcor ycor yellow 12 ]
+
+  ]
+
+end
+
+
+
+to usar-habilidad-q
+
+  if juego-terminado? [ stop ]
+
+  ask jugadores [
+
+    if habilidad-q = "ninguna" or cooldown-q > 0 [ stop ]
+
+    set cooldown-q 950
+
+    if habilidad-q = "implosion" [
+
+      let golpe-imp (dano * 3)
+
+      let radio-imp 7.0
+
+      hatch-ondas-choque 1 [
+
+        show-turtle set shape "circle 2" set color magenta set size 1.0 set vida-onda 10 set radio-max (radio-imp * 2)
+
+      ]
+
+      generar-particulas xcor ycor magenta 18
+
+      ask enemigos-vulnerables with [ distance myself <= radio-imp ] [ recibir-impacto golpe-imp magenta ]
+
+      ask jarrones with [ distance myself <= radio-imp ] [ romper-jarron ]
+
+    ]
+
+    if habilidad-q = "pildora" [
+
+      set vidas min (list vidas-max (vidas + 1))
+
+      set tiempo-pildora 200
+
+      generar-particulas xcor ycor lime 15
+
+    ]
+
+  ]
+
+end
+
+
+
+to disparar-laser
+
+  let mi-dano (dano * 4)
+
+  let mi-dir dir-vista
+
+  set tiempo-ataque 10 set dir-ataque mi-dir
+
+  hatch-laseres 1 [
+
+    ifelse img-laser != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "line" set color red + 1 set size 2.6 set heading mi-dir set dano-laser mi-dano set alcance-laser 28
+
+  ]
+
+  generar-particulas xcor ycor red 8
+
+end
+
+
+
+to actualizar-jugador
+
+  ask jugadores [
+
+    if cooldown-ataque > 0     [ set cooldown-ataque cooldown-ataque - 1 ]
+
+    if tiempo-ataque > 0       [ set tiempo-ataque tiempo-ataque - 1 ]
+
+    if invulnerable > 0        [ set invulnerable invulnerable - 1 ]
+
+    if invulnerable-brinco > 0 [ set invulnerable-brinco invulnerable-brinco - 1 ]
+
+    if cooldown-brinco > 0     [ set cooldown-brinco cooldown-brinco - 1 ]
+
+    if cooldown-objeto > 0     [ set cooldown-objeto cooldown-objeto - 1 ]
+
+    if tiempo-brujula > 0      [ set tiempo-brujula tiempo-brujula - 1 ]
+
+    if cooldown-q > 0          [ set cooldown-q cooldown-q - 1 ]
+
+    if tiempo-pildora > 0      [ set tiempo-pildora tiempo-pildora - 1 ]
+
+
+
+    set se-movio? false
+
+    ifelse tiempo-brinco > 0 [
+
+      set tiempo-brinco tiempo-brinco - 1
+
+      let vel-salto (velocidad * 2.5)
+
+      mover-con-colision ((sin dir-brinco) * vel-salto) ((cos dir-brinco) * vel-salto)
+
+      if ticks mod 2 = 0 [ generar-particulas xcor ycor cyan 1 ]
+
+    ] [
+
+      ifelse mouse-down? and cooldown-brinco <= 0 [ iniciar-brinco-gatuno ] [ seguir-cursor-mouse ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to seguir-cursor-mouse
+
+  if not mouse-inside? [ stop ]
+
+  let dist distancexy mouse-xcor mouse-ycor
+
+  if dist <= 0.7 [ stop ]
+
+  let ang towardsxy mouse-xcor mouse-ycor
+
+  let paso min (list velocidad dist)
+
+  set dir-vista angulo-a-direccion ang
+
+  let prev-x xcor let prev-y ycor
+
+  mover-con-colision ((sin ang) * paso) ((cos ang) * paso)
+
+  set se-movio? (xcor != prev-x or ycor != prev-y)
+
+end
+
+
+
+to recibir-dano
+
+  ask jugadores [
+
+    if invulnerable > 0 or invulnerable-brinco > 0 [ stop ]
+
+    set vidas vidas - 1
+
+    set invulnerable 35
+
+    generar-particulas xcor ycor red 6
+
+    if vidas <= 0 [
+
+      set juego-terminado? true
+
+      user-message "Asahi ha perdido su última vida... Presiona Setup para reintentar."
+
+    ]
+
+  ]
+
+end
+
+
+
+to mover-zarpazos
+
+  ask zarpazos [
+
+    set alcance alcance - 1
+
+    let paso ifelse-value es-delgado? [ 1.1 ] [ 0.9 ]
+
+    if alcance <= 0 or not can-move? paso [ die ]
+
+    let objetivos enemigos-vulnerables
+
+    if tiempo-busqueda > 0 [
+
+      set tiempo-busqueda tiempo-busqueda - 1
+
+      let cercano min-one-of objetivos [ distance myself ]
+
+      if cercano != nobody and distance cercano > 0.05 [ face cercano ]
+
+    ]
+
+    let siguiente patch-ahead paso
+
+    if siguiente = nobody or [es-pared?] of siguiente [ generar-particulas xcor ycor cyan 3 die ]
+
+    fd paso
+
+    let margen ifelse-value es-delgado? [ 0.45 ] [ 0.8 ]
+
+    let golpeado one-of (objetivos with [ distance myself < (margen + [size] of myself / 2 + size / 2) ])
+
+    if golpeado != nobody [
+
+      let golpe dano-zarpazo
+
+      ask golpeado [ recibir-impacto golpe white ]
+
+      die
+
+    ]
+
+    let j-golpeado one-of (jarrones with [ distance myself < (0.6 + [size] of myself / 2) ])
+
+    if j-golpeado != nobody [ ask j-golpeado [ romper-jarron ] die ]
+
+  ]
+
+end
+
+
+
+to mover-laseres
+
+  ask laseres [
+
+    set alcance-laser alcance-laser - 1
+
+    if alcance-laser <= 0 or not can-move? 1.4 [ die ]
+
+    let siguiente patch-ahead 1.4
+
+    if siguiente = nobody or [es-pared?] of siguiente [ generar-particulas xcor ycor red 6 die ]
+
+    fd 1.4
+
+    generar-particulas xcor ycor red 1
+
+    let golpeados enemigos-vulnerables with [ distance myself < (1.1 + size / 2) ]
+
+    if any? golpeados [
+
+      let golpe dano-laser
+
+      ask golpeados [ if tiempo-golpe <= 0 [ recibir-impacto golpe orange ] ]
+
+    ]
+
+    ask jarrones with [ distance myself < 1.6 ] [ romper-jarron ]
+
+  ]
+
+end
+
+
+
+; --- IA de enemigos y jefes ---
+
+
+
+to actualizar-fantasmas
+
+  ask fantasmas [
+
+    set color ifelse-value (tiempo-golpe > 0) [ white ] [ gray + 2 ]
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    let presa one-of jugadores
+
+    if presa = nobody or distance presa <= 0.05 [ stop ]
+
+    let ang towards presa
+
+    set dir-vista angulo-a-direccion ang
+
+    let vx (sin ang) * vel-enemigo
+
+    let vy (cos ang) * vel-enemigo
+
+    ask other fantasmas with [ distance myself < 2.4 ] [
+
+      let d distance myself
+
+      if d > 0.01 [
+
+        let empujar ((2.4 - d) / 2.4) * 0.16
+
+        set vx vx + (([xcor] of myself - xcor) / d) * empujar
+
+        set vy vy + (([ycor] of myself - ycor) / d) * empujar
+
+      ]
+
+    ]
+
+    let mag sqrt (vx * vx + vy * vy)
+
+    if mag > vel-enemigo [ set vx (vx / mag) * vel-enemigo set vy (vy / mag) * vel-enemigo ]
+
+    mover-con-colision vx vy
+
+    if distance presa < 1.1 [ recibir-dano ]
+
+  ]
+
+end
+
+
+
+to actualizar-llorones
+
+  ask llorones [
+
+    if tiempo-ataque-lloron > 0 [ set tiempo-ataque-lloron tiempo-ataque-lloron - 1 ]
+
+    set color ifelse-value (tiempo-golpe > 0) [ white ] [ sky ]
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    let presa one-of jugadores
+
+    if presa = nobody or distance presa <= 0.05 [ stop ]
+
+    set dir-vista angulo-a-direccion (towards presa)
+
+    let dist distance presa
+
+    let limite-y (max-pycor - 3)
+
+    let nueva-y ycor
+
+    ifelse dist < 8 [
+
+      let dir-huida ifelse-value ([ycor] of presa > ycor) [ -1 ] [ 1 ]
+
+      set nueva-y max (list (- limite-y) (min (list limite-y (ycor + dir-huida * 0.25))))
+
+    ] [
+
+      set nueva-y ycor + (dir-rio * 0.12)
+
+      if abs nueva-y > limite-y [ set dir-rio (- dir-rio) set nueva-y ycor + (dir-rio * 0.12) ]
+
+    ]
+
+    setxy (nueva-y * 0.22) nueva-y
+
+    set cooldown-disparo cooldown-disparo - 1
+
+    if cooldown-disparo <= 0 and (dist >= 6.5 or abs ycor >= (limite-y - 0.5)) [
+
+      set cooldown-disparo (escalar-cooldown 44)
+
+      set tiempo-ataque-lloron 12
+
+      let angulo towards presa
+
+      hatch-lagrimas 1 [
+
+        ifelse img-ataque-lloron != nobody [ hide-turtle ] [ show-turtle ]
+
+        set shape "dot" set color blue + 1 set size 1.1 set heading angulo set alcance-lagrima 38
+
+      ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to mover-lagrimas
+
+  ask lagrimas [
+
+    set alcance-lagrima alcance-lagrima - 1
+
+    if alcance-lagrima <= 0 or not can-move? 0.50 [ die ]
+
+    let siguiente patch-ahead 0.50
+
+    if siguiente = nobody or [es-pared?] of siguiente [ generar-particulas xcor ycor sky 3 die ]
+
+    fd 0.50
+
+    if any? jugadores with [ distance myself < 1.0 ] [ recibir-dano die ]
+
+  ]
+
+end
+
+
+
+to actualizar-tornados-estaticos
+
+  ask tornados-estaticos [
+
+    rt 12
+
+    set color ifelse-value (tiempo-golpe > 0) [ white ] [ pink + 1 ]
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    set cooldown-disparo cooldown-disparo - 1
+
+    if cooldown-disparo <= 0 [
+
+      set cooldown-disparo (escalar-cooldown (58 + random 22))
+
+      let presa one-of jugadores
+
+      if presa != nobody and distance presa > 0.05 [
+
+        let angulo towards presa
+
+        hatch-proyectiles-tornado 1 [
+
+          ifelse img-proyectil-tornado-1 != nobody [ hide-turtle ] [ show-turtle ]
+
+          set shape "x" set color magenta + 1 set size 1.3 set heading angulo set alcance-tornado 45
+
+        ]
+
+      ]
+
+    ]
+
+    if any? jugadores with [ distance myself < 1.3 ] [ recibir-dano ]
+
+  ]
+
+end
+
+
+
+to mover-proyectiles-tornado
+
+  ask proyectiles-tornado [
+
+    set alcance-tornado alcance-tornado - 1
+
+    if alcance-tornado <= 0 or not can-move? 0.42 [ die ]
+
+    let siguiente patch-ahead 0.42
+
+    if siguiente = nobody or [es-pared?] of siguiente [ generar-particulas xcor ycor magenta 3 die ]
+
+    fd 0.42
+
+    if any? jugadores with [ distance myself < 1.1 ] [ recibir-dano die ]
+
+  ]
+
+end
+
+
+
+to actualizar-embestidores
+
+  ask embestidores [
+
+    if tiempo-golpe > 0       [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    if cooldown-embestida > 0 [ set cooldown-embestida cooldown-embestida - 1 ]
+
+    let presa one-of jugadores
+
+    if presa = nobody [ stop ]
+
+    if estado = "persiguiendo" [
+
+      set color ifelse-value (tiempo-golpe > 0) [ white ] [ red - 1 ]
+
+      if distance presa > 0.05 [
+
+        let ang towards presa
+
+        set dir-vista angulo-a-direccion ang
+
+        mover-con-colision ((sin ang) * vel-enemigo) ((cos ang) * vel-enemigo)
+
+        if cooldown-embestida <= 0 and distance presa < 12 [
+
+          set estado "cargando" set timer-estado (escalar-cooldown 16) set dir-embestida ang
+
+        ]
+
+      ]
+
+    ]
+
+    if estado = "cargando" [
+
+      set color ifelse-value (ticks mod 4 < 2) [ yellow ] [ orange ]
+
+      set timer-estado timer-estado - 1
+
+      if timer-estado <= 0 [ set estado "embistiendo" set timer-estado 16 ]
+
+    ]
+
+    if estado = "embistiendo" [
+
+      set color ifelse-value (tiempo-golpe > 0) [ white ] [ orange + 1 ]
+
+      set heading dir-embestida
+
+      let paso (escalar-velocidad 0.60)
+
+      let siguiente patch-ahead paso
+
+      ifelse siguiente != nobody and (not [es-pared?] of siguiente) [ fd paso generar-particulas xcor ycor orange 1 ] [ set timer-estado 0 generar-particulas xcor ycor red 6 ]
+
+      set timer-estado timer-estado - 1
+
+      if timer-estado <= 0 [ set estado "persiguiendo" set cooldown-embestida (escalar-cooldown 34) ]
+
+    ]
+
+    if distance presa < 1.6 [ recibir-dano ]
+
+  ]
+
+end
+
+
+
+to actualizar-jefes-gula
+
+  ask jefes-gula [
+
+    if tiempo-golpe > 0   [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    if cooldown-salto > 0 [ set cooldown-salto cooldown-salto - 1 ]
+
+    set label (word (ceiling vida-enemigo) "/" vida-max-jefe)
+
+    set label-color white
+
+    let presa one-of jugadores
+
+    if presa = nobody [ stop ]
+
+    if estado = "persiguiendo" [ jefe-gula-perseguir presa ]
+
+    if estado = "preparando"   [ jefe-gula-preparar ]
+
+    if estado = "saltando"     [ jefe-gula-aterrizar presa ]
+
+  ]
+
+end
+
+
+
+to jefe-gula-perseguir [ presa ]
+
+  set shape "circle"
+
+  set color ifelse-value (tiempo-golpe > 0) [ white ] [ ifelse-value (fase = 1) [ green - 1 ] [ lime - 1 ] ]
+
+  if distance presa > 0.05 [
+
+    let ang towards presa
+
+    let vx (sin ang) * vel-enemigo
+
+    let vy (cos ang) * vel-enemigo
+
+    ask other jefes-gula with [ estado != "saltando" and distance myself < 3.2 ] [
+
+      let d distance myself
+
+      if d > 0.01 [
+
+        let empujar ((3.2 - d) / 3.2) * 0.18
+
+        set vx vx + (([xcor] of myself - xcor) / d) * empujar
+
+        set vy vy + (([ycor] of myself - ycor) / d) * empujar
+
+      ]
+
+    ]
+
+    mover-con-colision vx vy
+
+  ]
+
+  if distance presa < (size / 2 + 0.6) [ recibir-dano ]
+
+  if cooldown-salto <= 0 [
+
+    set estado "preparando"
+
+    set timer-estado ifelse-value (fase = 1) [ escalar-cooldown 16 ] [ escalar-cooldown 12 ]
+
+    set destino-x [xcor] of presa
+
+    set destino-y [ycor] of presa
+
+  ]
+
+end
+
+
+
+to jefe-gula-preparar
+
+  set color ifelse-value (ticks mod 4 < 2) [ yellow ] [ orange ]
+
+  set timer-estado timer-estado - 1
+
+  if timer-estado <= 0 [
+
+    set estado "saltando"
+
+    set timer-estado ifelse-value (fase = 1) [ 22 ] [ 16 ]
+
+    setxy destino-x destino-y
+
+    ifelse img-marca-gula != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "target" set color red set label ""
+
+  ]
+
+end
+
+
+
+to jefe-gula-aterrizar [ presa ]
+
+  set color ifelse-value (ticks mod 4 < 2) [ red ] [ yellow ]
+
+  set timer-estado timer-estado - 1
+
+  if timer-estado > 0 [ stop ]
+
+  set estado "persiguiendo"
+
+  ifelse img-gula-estatica != nobody [ hide-turtle ] [ show-turtle ]
+
+  set shape "circle"
+
+  set cooldown-salto ifelse-value (fase = 1) [ escalar-cooldown 50 ] [ escalar-cooldown 34 ]
+
+  let mi-radio radio-area
+
+  hatch-ondas-choque 1 [ show-turtle set shape "circle 2" set color lime set size 1.0 set vida-onda 10 set radio-max (mi-radio * 2) ]
+
+  generar-particulas xcor ycor lime 14
+
+  if distance presa <= radio-area [ recibir-dano ]
+
+end
+
+
+
+to dividir-jefe-gula
+
+  let px xcor let py ycor
+
+  let vida-mini (escalar-vida 12)
+
+  foreach (list -2.2 2.2) [ desp-x ->
+
+    hatch-jefes-gula 1 [
+
+      ifelse img-gula-estatica != nobody [ hide-turtle ] [ show-turtle ]
+
+      let nx px + desp-x
+
+      if abs nx >= max-pxcor - 2 [ set nx px ]
+
+      setxy nx py set shape "circle" set color lime - 1 set size 2.3 set fase 2
+
+      set vida-max-jefe vida-mini set vida-enemigo vida-mini set vel-enemigo (escalar-velocidad 0.21)
+
+      set tiempo-golpe 0 set estado "persiguiendo" set timer-estado 0
+
+      set cooldown-salto (escalar-cooldown (20 + random 20)) set radio-area 3.4
+
+    ]
+
+  ]
+
+end
+
+
+
+to actualizar-ondas-choque
+
+  ask ondas-choque [
+
+    set vida-onda vida-onda - 1
+
+    set size size + (radio-max / 10)
+
+    if vida-onda <= 0 [ die ]
+
+  ]
+
+end
+
+
+
+to actualizar-bolsas-oro
+
+  ask bolsas-oro [
+
+    set color ifelse-value (tiempo-golpe > 0) [ white ] [ yellow - 1 ]
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    huir-de-jugador (one-of jugadores) vel-enemigo
+
+  ]
+
+end
+
+
+
+to actualizar-bolas-oro
+
+  ask bolas-oro [
+
+    rt (dir-x * 15)
+
+    let nueva-x xcor + (dir-x * vel-bola)
+
+    let dest patch nueva-x ycor
+
+    ifelse dest != nobody and (not [es-pared?] of dest) [ set xcor nueva-x ] [ set dir-x (- dir-x) ]
+
+    if any? jugadores with [ distance myself < 1.8 ] [ recibir-dano ]
+
+  ]
+
+end
+
+
+
+to actualizar-fantasmas-enjambre
+
+  ask fantasmas-enjambre [
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    let presa one-of jugadores
+
+    ifelse enojado? and presa != nobody [
+
+      set color ifelse-value (ticks mod 4 < 2) [ red + 1 ] [ orange ]
+
+      if distance presa > 0.05 [
+
+        let ang towards presa
+
+        set dir-vista angulo-a-direccion ang
+
+        let vx (sin ang) * (vel-enemigo * 1.75)
+
+        let vy (cos ang) * (vel-enemigo * 1.75)
+
+        ask other fantasmas-enjambre with [ distance myself < 1.8 ] [
+
+          let d distance myself
+
+          if d > 0.01 [
+
+            let empujar ((1.8 - d) / 1.8) * 0.14
+
+            set vx vx + (([xcor] of myself - xcor) / d) * empujar
+
+            set vy vy + (([ycor] of myself - ycor) / d) * empujar
+
+          ]
+
+        ]
+
+        mover-con-colision vx vy
+
+      ]
+
+      if distance presa < 1.1 [ recibir-dano ]
+
+    ] [
+
+      set color ifelse-value (tiempo-golpe > 0) [ white ] [ orange - 1 ]
+
+      set timer-rumbo timer-rumbo - 1
+
+      if timer-rumbo <= 0 [ set rumbo (rumbo + (random 120) - 60) mod 360 set timer-rumbo 20 + random 35 ]
+
+      set dir-vista angulo-a-direccion rumbo
+
+      let prev-x xcor let prev-y ycor
+
+      mover-con-colision ((sin rumbo) * vel-enemigo) ((cos rumbo) * vel-enemigo)
+
+      if xcor = prev-x or ycor = prev-y [ set rumbo (rumbo + 150 + random 60) mod 360 ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to actualizar-jefes-herejia
+
+  ask jefes-herejia [
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    let txt ifelse-value (estado = "bombardeo") [ " [INVULNERABLE]" ] [ ifelse-value (estado = "cansado") [ " [CANSADO]" ] [ " [REZANDO]" ] ]
+
+    set label (word (ceiling vida-enemigo) "/" vida-max-jefe txt)
+
+    set label-color white
+
+    if estado = "rezando" [ set color ifelse-value (tiempo-golpe > 0) [ white ] [ violet ] ]
+
+    if estado = "bombardeo" [
+
+      set color ifelse-value (ticks mod 6 < 3) [ red ] [ orange ]
+
+      set timer-estado timer-estado - 1
+
+      set cooldown-ataque-jefe cooldown-ataque-jefe - 1
+
+      if cooldown-ataque-jefe <= 0 [ set cooldown-ataque-jefe (escalar-cooldown 16) invocar-lluvia-crucifijos ]
+
+      if timer-estado <= 0 [ set estado "cansado" set timer-estado 150 set dano-en-fase 0 generar-particulas xcor ycor sky 10 ]
+
+    ]
+
+    if estado = "cansado" [
+
+      set color ifelse-value (tiempo-golpe > 0) [ white ] [ gray + 1 ]
+
+      set timer-estado timer-estado - 1
+
+      if timer-estado <= 0 [ set estado "bombardeo" set timer-estado 315 set cooldown-ataque-jefe 10 generar-particulas xcor ycor red 12 ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to invocar-lluvia-crucifijos
+
+  let presa one-of jugadores
+
+  if presa != nobody [ crear-crucifijo-en ([xcor] of presa) ([ycor] of presa) ]
+
+  let zona one-of patches with [ not es-pared? ]
+
+  if zona != nobody [ crear-crucifijo-en ([pxcor] of zona) ([pycor] of zona) ]
+
+end
+
+
+
+to crear-crucifijo-en [ tx ty ]
+
+  hatch-crucifijos 1 [
+
+    ifelse img-marca-herejia != nobody [ hide-turtle ] [ show-turtle ]
+
+    setxy tx ty set shape "target" set color red set size 2.2 set timer-caida 25 set radio-impacto 1.9
+
+  ]
+
+end
+
+
+
+to actualizar-crucifijos
+
+  ask crucifijos [
+
+    set timer-caida timer-caida - 1
+
+    set color ifelse-value (ticks mod 4 < 2) [ red ] [ yellow ]
+
+    if timer-caida <= 0 [
+
+      hatch-efectos-piso 1 [
+
+        ifelse img-explosion-crucifijo != nobody [ hide-turtle ] [ show-turtle ]
+
+        set shape "star" set color orange set size 2.6 set tipo-efecto "explosion-crucifijo" set timer-efecto 10
+
+      ]
+
+      generar-particulas xcor ycor red 8
+
+      if any? jugadores with [ distance myself <= [radio-impacto] of myself ] [ recibir-dano ]
+
+      die
+
+    ]
+
+  ]
+
+end
+
+
+
+to actualizar-efectos-piso
+
+  ask efectos-piso [ set timer-efecto timer-efecto - 1 if timer-efecto <= 0 [ die ] ]
+
+end
+
+
+
+to actualizar-fantasmas-pasivos
+
+  ask fantasmas-pasivos [
+
+    set color ifelse-value (tiempo-golpe > 0) [ white ] [ sky + 2 ]
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    set timer-rumbo timer-rumbo - 1
+
+    if timer-rumbo <= 0 [ set rumbo (rumbo + (random 120) - 60) mod 360 set timer-rumbo 25 + random 35 ]
+
+    set dir-vista angulo-a-direccion rumbo
+
+    let prev-x xcor let prev-y ycor
+
+    mover-con-colision ((sin rumbo) * vel-enemigo) ((cos rumbo) * vel-enemigo)
+
+    if xcor = prev-x or ycor = prev-y [ set rumbo (rumbo + 150 + random 60) mod 360 ]
+
+  ]
+
+end
+
+
+
+to actualizar-fantasmas-ira
+
+  ask fantasmas-ira [
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    let presa one-of jugadores
+
+    if presa = nobody [ stop ]
+
+    if estado = "cazando"   [ ira-cazar presa ]
+
+    if estado = "furioso"   [ ira-atacar-furioso presa ]
+
+    if estado = "retirando" [ ira-retirarse presa ]
+
+  ]
+
+end
+
+
+
+to ira-cazar [ presa ]
+
+  set color ifelse-value (tiempo-golpe > 0) [ white ] [ red - 1 ]
+
+  let objetivo min-one-of fantasmas-pasivos [ distance myself ]
+
+  ifelse objetivo != nobody [
+
+    if distance objetivo > 0.05 [
+
+      let ang towards objetivo
+
+      set dir-vista angulo-a-direccion ang
+
+      mover-con-colision ((sin ang) * vel-enemigo) ((cos ang) * vel-enemigo)
+
+    ]
+
+    if distance objetivo < 1.3 [ ask objetivo [ generar-particulas xcor ycor red 8 die ] set estado "furioso" set timer-furia 95 generar-particulas xcor ycor orange 10 ]
+
+  ] [
+
+    if distance presa > 0.05 [
+
+      let ang towards presa
+
+      set dir-vista angulo-a-direccion ang
+
+      mover-con-colision ((sin ang) * vel-enemigo) ((cos ang) * vel-enemigo)
+
+    ]
+
+    if distance presa < 1.2 [ recibir-dano ]
+
+  ]
+
+end
+
+
+
+to ira-atacar-furioso [ presa ]
+
+  set color ifelse-value (ticks mod 4 < 2) [ red + 1 ] [ orange ]
+
+  set timer-furia timer-furia - 1
+
+  if timer-furia <= 0 [ set estado "cazando" generar-particulas xcor ycor gray 6 stop ]
+
+  if distance presa > 0.05 [
+
+    let ang towards presa
+
+    set dir-vista angulo-a-direccion ang
+
+    mover-con-colision ((sin ang) * vel-enemigo * 2.1) ((cos ang) * vel-enemigo * 2.1)
+
+    if ticks mod 3 = 0 [ generar-particulas xcor ycor red 1 ]
+
+  ]
+
+  if distance presa < 1.2 [ recibir-dano set estado "retirando" set timer-retirada 35 ]
+
+end
+
+
+
+to ira-retirarse [ presa ]
+
+  set color ifelse-value (tiempo-golpe > 0) [ white ] [ orange - 1 ]
+
+  set timer-retirada timer-retirada - 1
+
+  huir-de-jugador presa (vel-enemigo * 1.3)
+
+  if timer-retirada <= 0 [ set estado "cazando" ]
+
+end
+
+
+
+to actualizar-fantasmas-fraude
+
+  ask fantasmas-fraude [
+
+    if tiempo-golpe > 0 [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    if timer-boost > 0  [ set timer-boost timer-boost - 1 ]
+
+    let presa one-of jugadores
+
+    if presa = nobody [ stop ]
+
+    let vel-actual ifelse-value (timer-boost > 0) [ vel-enemigo * 1.45 ] [ vel-enemigo ]
+
+
+
+    if estado = "acercando" [
+
+      set color ifelse-value (tiempo-golpe > 0) [ white ] [ ifelse-value (timer-boost > 0) [ yellow ] [ violet + 1 ] ]
+
+      if distance presa > 0.05 [
+
+        let ang towards presa
+
+        set dir-vista angulo-a-direccion ang
+
+        mover-con-colision ((sin ang) * vel-actual) ((cos ang) * vel-actual)
+
+      ]
+
+      if distance presa < 1.3 [ recibir-dano set estado "revelando" set timer-huida 12 generar-particulas xcor ycor red 8 ]
+
+      stop
+
+    ]
+
+    if estado = "revelando" [
+
+      set color red
+
+      set timer-huida timer-huida - 1
+
+      if timer-huida <= 0 [ set estado "huyendo" set timer-huida 60 ]
+
+      stop
+
+    ]
+
+    if estado = "huyendo" [
+
+      set color ifelse-value (tiempo-golpe > 0) [ white ] [ pink ]
+
+      set timer-huida timer-huida - 1
+
+      huir-de-jugador presa (vel-actual * 1.3)
+
+      if timer-huida <= 0 [ set estado "acercando" ]
+
+    ]
+
+  ]
+
+end
+
+
+
+; --- Jefe Final: Demonio Limón ---
+
+
+
+to actualizar-jefes-limon
+
+  ask jefes-limon [
+
+    if tiempo-golpe > 0    [ set tiempo-golpe tiempo-golpe - 1 ]
+
+    if cooldown-ataque > 0 [ set cooldown-ataque cooldown-ataque - 1 ]
+
+    set label (word "Limón F" fase ": " (ceiling vida-enemigo) "/" vida-max-jefe)
+
+    set label-color yellow
+
+    let presa one-of jugadores
+
+    if presa = nobody [ stop ]
+
+    if fase = 1 [ limon-fase-1 presa ]
+
+    if fase = 2 [ limon-fase-2 presa ]
+
+    if fase = 3 [ limon-fase-3 presa ]
+
+  ]
+
+end
+
+
+
+to limon-fase-1 [ presa ]
+
+  set color ifelse-value (tiempo-golpe > 0) [ white ] [ yellow - 1 ]
+
+  let ex (max-pxcor - 4)
+
+  let ey (max-pycor - 4)
+
+  let esquinas (list (list (- ex) ey) (list ex ey) (list ex (- ey)) (list (- ex) (- ey)))
+
+  let meta item esquina-actual esquinas
+
+  let mx item 0 meta let my item 1 meta
+
+
+
+  ifelse distancexy mx my > 1.2 [
+
+    let ang towardsxy mx my
+
+    set dir-vista angulo-a-direccion ang
+
+    mover-con-colision ((sin ang) * vel-enemigo) ((cos ang) * vel-enemigo)
+
+  ] [ set esquina-actual ((esquina-actual + 1) mod 4) ]
+
+
+
+  if cooldown-ataque <= 0 and distance presa > 0.05 [
+
+    set cooldown-ataque 21
+
+    let ang towards presa
+
+    foreach (list -10 10) [ desvio ->
+
+      hatch-proyectiles-limon 1 [
+
+        ifelse img-ataque-limon != nobody [ hide-turtle ] [ show-turtle ]
+
+        set shape "dot" set color yellow set size 1.3 set heading ((ang + desvio) mod 360)
+
+        set tipo-proyectil "basico" set alcance-limon 52 set vel-proyectil 0.51
+
+      ]
+
+    ]
+
+  ]
+
+  if distance presa < 1.6 [ recibir-dano ]
+
+end
+
+
+
+to limon-fase-2 [ presa ]
+
+  set color ifelse-value (tiempo-golpe > 0) [ white ] [ orange ]
+
+  huir-de-jugador presa vel-enemigo
+
+
+
+  ; Cooldown independiente para disparar (55 ticks ≈ 1.7 segundos)
+
+  if timer-estado > 0 [ set timer-estado timer-estado - 1 ]
+
+  if timer-estado <= 0 and distance presa > 0.05 [
+
+    set timer-estado 55
+
+    let ang towards presa
+
+    hatch-proyectiles-limon 1 [
+
+      ifelse img-ataque-limon != nobody [ hide-turtle ] [ show-turtle ]
+
+      set shape "dot" set color yellow set size 1.3 set heading ang
+
+      set tipo-proyectil "basico" set alcance-limon 48 set vel-proyectil 0.42
+
+    ]
+
+  ]
+
+
+
+  ; Invocación de fantasmas (máximo 4 a la vez, cada ~2.7 segundos)
+
+  if cooldown-ataque <= 0 and count fantasmas < 4 [
+
+    set cooldown-ataque 85
+
+    generar-particulas xcor ycor violet 10
+
+    hatch-fantasmas 1 [
+
+      ifelse img-fantasma-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+      set shape "circle" set color gray + 2 set size 1.6
+
+      set vida-enemigo 2 set vel-enemigo 0.15 set tiempo-golpe 0 set dir-vista 180
+
+    ]
+
+  ]
+
+  if distance presa < 1.5 [ recibir-dano ]
+
+end
+
+
+
+to limon-fase-3 [ presa ]
+
+  if estado = "persiguiendo" [
+
+    set shape "circle"
+
+    set color ifelse-value (tiempo-golpe > 0) [ white ] [ red ]
+
+    if distance presa > 0.05 [
+
+      let ang towards presa
+
+      set dir-vista angulo-a-direccion ang
+
+      mover-con-colision ((sin ang) * vel-enemigo) ((cos ang) * vel-enemigo)
+
+    ]
+
+    if distance presa < 2.2 [ recibir-dano ]
+
+    if cooldown-ataque <= 0 [
+
+      set estado "preparando" set timer-estado 10
+
+      set destino-x [xcor] of presa set destino-y [ycor] of presa
+
+    ]
+
+    stop
+
+  ]
+
+  if estado = "preparando" [
+
+    set color ifelse-value (ticks mod 4 < 2) [ yellow ] [ red ]
+
+    set timer-estado timer-estado - 1
+
+    if timer-estado <= 0 [
+
+      set estado "saltando" set timer-estado 15 setxy destino-x destino-y
+
+      ifelse img-marca-limon != nobody [ hide-turtle ] [ show-turtle ]
+
+      set shape "target" set color red set label ""
+
+    ]
+
+    stop
+
+  ]
+
+  if estado = "saltando" [
+
+    set color ifelse-value (ticks mod 4 < 2) [ red ] [ yellow ]
+
+    set timer-estado timer-estado - 1
+
+    if timer-estado > 0 [ stop ]
+
+    set estado "persiguiendo"
+
+    ifelse img-limon-f3-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "circle" set cooldown-ataque 24
+
+    let mi-radio radio-area
+
+    hatch-ondas-choque 1 [ show-turtle set shape "circle 2" set color red set size 1.0 set vida-onda 10 set radio-max (mi-radio * 2) ]
+
+    generar-particulas xcor ycor red 18
+
+    if distance presa <= radio-area [ recibir-dano ]
+
+
+
+    if distance presa > 0.05 [
+
+      let ang-base towards presa
+
+      foreach (list -48 -36 -24 -12 0 12 24 36 48) [ desvio ->
+
+        hatch-proyectiles-limon 1 [
+
+          ifelse img-fuego-limon != nobody [ hide-turtle ] [ show-turtle ]
+
+          set shape "triangle" set color orange + 1 set size 1.4
+
+          set heading ((ang-base + desvio) mod 360)
+
+          set tipo-proyectil "fuego" set alcance-limon 42 set vel-proyectil 0.54
+
+        ]
+
+      ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to mover-proyectiles-limon
+
+  ask proyectiles-limon [
+
+    set alcance-limon alcance-limon - 1
+
+    if alcance-limon <= 0 or not can-move? vel-proyectil [ die ]
+
+    let siguiente patch-ahead vel-proyectil
+
+    if siguiente = nobody or [es-pared?] of siguiente [ generar-particulas xcor ycor orange 3 die ]
+
+    fd vel-proyectil
+
+    if any? jugadores with [ distance myself < 1.1 ] [ recibir-dano die ]
+
+  ]
+
+end
+
+
+
+; --- Economía, perks, tienda y progresión ---
+
+
+
+to soltar-moneda-segura [ px py ]
+
+  hatch-monedas 1 [ ifelse img-moneda != nobody [ hide-turtle ] [ show-turtle ] setxy px py set shape "circle" set color yellow set size 0.9 ]
+
+end
+
+
+
+to intentar-soltar-moneda [ px py ]
+
+  if random 100 < 35 [ soltar-moneda-segura px py ]
+
+end
+
+
+
+to soltar-vida-segura [ px py ]
+
+  hatch-corazones 1 [ ifelse img-corazon != nobody [ hide-turtle ] [ show-turtle ] setxy px py set shape "circle" set color red set size 1.0 ]
+
+end
+
+
+
+to intentar-soltar-vida [ px py ]
+
+  if random 100 < 18 [ soltar-vida-segura px py ]
+
+end
+
+
+
+to revisar-monedas
+
+  if not any? monedas [ stop ]
+
+  ask jugadores [
+
+    let recogidas monedas with [ distance myself < 1.3 ]
+
+    if any? recogidas [
+
+      set monedas-totales monedas-totales + count recogidas
+
+      ask recogidas [ generar-particulas xcor ycor yellow 5 die ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to revisar-corazones
+
+  if not any? corazones [ stop ]
+
+  ask jugadores [
+
+    if vidas >= vidas-max [ stop ]
+
+    let recogido one-of corazones with [ distance myself < 1.3 ]
+
+    if recogido != nobody [
+
+      set vidas min (list vidas-max (vidas + 1))
+
+      ask recogido [ generar-particulas xcor ycor red 6 die ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to revisar-perks
+
+  if not any? perks [ stop ]
+
+  ask jugadores [
+
+    let elegido one-of perks with [ distance myself < 1.4 ]
+
+    if elegido = nobody [ stop ]
+
+    let era-drop? [es-drop?] of elegido
+
+    aplicar-perk ([tipo-perk] of elegido)
+
+    generar-particulas xcor ycor yellow 10
+
+    ifelse era-drop? [ ask elegido [ die ] ] [ ask perks [ die ] abrir-puerta ]
+
+  ]
+
+end
+
+
+
+to aplicar-mejora-stat [ tipo ]
+
+  if tipo = "dano" or tipo = "stat-dano" [
+
+    let bono ifelse-value (veces-dano = 0) [ 1.0 ] [ 0.5 ]
+
+    set dano dano + bono set veces-dano veces-dano + 1
+
+    user-message (word "Mejora obtenida: Daño +" bono " permanente.")
+
+  ]
+
+  if tipo = "velocidad" or tipo = "stat-velocidad" [
+
+    let bono ifelse-value (veces-vel = 0) [ 0.06 ] [ 0.03 ]
+
+    set velocidad velocidad + bono set veces-vel veces-vel + 1
+
+    user-message (word "Mejora obtenida: Velocidad +" bono " permanente.")
+
+  ]
+
+  if tipo = "vida" or tipo = "stat-vida" [
+
+    set vidas-max vidas-max + 1
+
+    ifelse veces-vida = 0 [ set vidas vidas + 1 user-message "Mejora obtenida: +1 vida máxima y curación." ] [ user-message "Mejora obtenida: +1 vida máxima." ]
+
+    set veces-vida veces-vida + 1
+
+  ]
+
+  if tipo = "rango" or tipo = "stat-rango" [
+
+    let bono ifelse-value (veces-rango = 0) [ 6 ] [ 3 ]
+
+    set rango-ataque rango-ataque + bono set veces-rango veces-rango + 1
+
+    user-message (word "Mejora obtenida: Rango +" bono " permanente.")
+
+  ]
+
+  if tipo = "cadencia" or tipo = "stat-cadencia" [
+
+    let bono ifelse-value (veces-cadencia = 0) [ 3 ] [ 1 ]
+
+    set cooldown-max max (list 4 (cooldown-max - bono)) set veces-cadencia veces-cadencia + 1
+
+    user-message (word "Mejora obtenida: Cadencia +" bono " permanente.")
+
+  ]
+
+end
+
+
+
+to aplicar-perk [ tipo ]
+
+  if member? tipo [ "dano" "velocidad" "vida" "rango" "cadencia" ] [ aplicar-mejora-stat tipo stop ]
+
+  if tipo = "area"     [ set tiene-area? true user-message "Perk obtenido: Zarpazo Amplio." ]
+
+  if tipo = "escopeta" [ set estilo-ataque "escopeta" user-message "Evolución elegida: Escopeta (3 zarpazos, menor alcance)." ]
+
+  if tipo = "largo"    [ set estilo-ataque "largo"    user-message "Evolución elegida: Lanza (zarpazo delgado, mucho alcance)." ]
+
+  if tipo = "9-vidas" [
+
+    abrir-portal-final
+
+    user-message "¡Recuperaste tus 9 vidas! El portal final se abrió en el centro para escapar."
+
+  ]
+
+end
+
+
+
+to revisar-tienda
+
+  if not any? objetos-tienda [ stop ]
+
+  ask jugadores [
+
+    let elegido one-of objetos-tienda with [ distance myself < 1.5 ]
+
+    if elegido = nobody [ stop ]
+
+    let costo [costo-objeto] of elegido
+
+    if monedas-totales < costo [ stop ]
+
+    let tipo [tipo-objeto] of elegido
+
+    set monedas-totales monedas-totales - costo
+
+    generar-particulas xcor ycor yellow 12
+
+    ifelse tipo = "laser" or tipo = "brujula" [
+
+      set objeto-equipado tipo set cooldown-objeto 0
+
+      if tipo = "laser"   [ user-message "¡Compraste la Pistola Láser! (Tecla E, Cooldown: 30s)." ]
+
+      if tipo = "brujula" [ user-message "¡Compraste la Brújula! (Tecla E, Cooldown: 30s)." ]
+
+      ask objetos-tienda [ die ]
+
+    ] [
+
+      ifelse tipo = "implosion" or tipo = "pildora" [
+
+        set habilidad-q tipo set cooldown-q 0
+
+        if tipo = "implosion" [ user-message "¡Compraste Implosión! (Tecla Q, 3x daño en área, Cooldown: 30s)." ]
+
+        if tipo = "pildora"   [ user-message "¡Compraste Píldora! (Tecla Q, +1 vida y +daño temporal, Cooldown: 30s)." ]
+
+        ask objetos-tienda [ die ]
+
+      ] [
+
+        aplicar-mejora-stat tipo ask elegido [ die ]
+
+      ]
+
+    ]
+
+  ]
+
+end
+
+
+
+to revisar-puerta
+
+  if not puerta-abierta? [
+
+    if nivel-actual = 2  and (count fantasmas + count llorones) = 0             [ abrir-puerta ]
+
+    if nivel-actual = 4  and (count tornados-estaticos + count embestidores) = 0 [ abrir-puerta ]
+
+    if nivel-actual = 6  and count jefes-gula = 0                                [ abrir-puerta ]
+
+    if nivel-actual = 8  and count bolsas-oro = 0                                [ abrir-puerta ]
+
+    if nivel-actual = 10 and count fantasmas-enjambre = 0                        [ abrir-puerta ]
+
+    if nivel-actual = 12 and count jefes-herejia = 0                             [ abrir-puerta ]
+
+    if nivel-actual = 14 and count fantasmas-ira = 0                             [ abrir-puerta ]
+
+    if nivel-actual = 16 and count fantasmas-fraude = 0                          [ abrir-puerta ]
+
+  ]
+
+  if puerta-abierta? and any? puertas [
+
+    if any? jugadores with [ distance one-of puertas < 1.5 ] [ avanzar-nivel ]
+
+  ]
+
+end
+
+
+
+to abrir-puerta
+
+  set puerta-abierta? true
+
+  ask puertas [ set color yellow ]
+
+end
+
+
+
+to abrir-portal-final
+
+  set puerta-abierta? true
+
+  ask puertas [
+
+    setxy 0 0
+
+    ifelse img-portal-final != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "circle" set size 2.6 set color cyan
+
+  ]
+
+end
+
+
+
+to avanzar-nivel
+
+  if member? nivel-actual [ 3 5 9 11 13 15 17 ] [ set dificultad-actual min (list 5.0 (dificultad-actual + 0.5)) ]
+
+  set nivel-actual nivel-actual + 1
+
+  if nivel-actual > 18 [
+
+    set juego-terminado? true
+
+    user-message "¡VICTORIA! Asahi venció al Demonio Limón y escapó del infierno con sus 9 vidas."
+
+    stop
+
+  ]
+
+  cargar-nivel nivel-actual
+
+end
+
+
+
+; --- Mapas (Niveles 1 al 18) ---
+
+
+
+to limpiar-sala
+
+  ask (turtle-set zarpazos laseres fantasmas llorones lagrimas tornados-estaticos
+
+                  proyectiles-tornado embestidores jefes-gula ondas-choque
+
+                  bolsas-oro bolas-oro fantasmas-enjambre jefes-herejia crucifijos
+
+                  efectos-piso fantasmas-pasivos fantasmas-ira fantasmas-fraude
+
+                  jefes-limon proyectiles-limon jarrones monedas corazones
+
+                  puertas perks objetos-tienda particulas) [ die ]
+
+  clear-drawing
+
+  set img-fondo-actual nobody
+
+end
+
+
+
+to configurar-arena-base [ grosor-pared color-suelo ]
+
+  ask patches [
+
+    set es-rio? false
+
+    ifelse (abs pxcor >= max-pxcor - grosor-pared) or (abs pycor >= max-pycor - grosor-pared) [
+
+      set es-pared? true set pcolor gray - 3
+
+    ] [
+
+      set es-pared? false set pcolor color-suelo
+
+    ]
+
+  ]
+
+end
+
+
+
+to cargar-nivel [ num ]
+
+  limpiar-sala
+
+  configurar-arena-base 1 (black + 1)
+
+  create-puertas 1 [
+
+    ifelse img-portal != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "box" set size 2.2 setxy 0 (max-pycor - 1) set color red - 2
+
+  ]
+
+  ask jugadores [ setxy 0 (min-pycor + 3) set heading 0 set dir-ataque 0 set dir-vista 0 ]
+
+
+
+  if num = 1  [ cargar-nivel-1 ]   if num = 2  [ cargar-nivel-2 ]   if num = 3  [ cargar-nivel-3 ]
+
+  if num = 4  [ cargar-nivel-4 ]   if num = 5  [ cargar-nivel-5 ]   if num = 6  [ cargar-nivel-6 ]
+
+  if num = 7  [ cargar-nivel-7 ]   if num = 8  [ cargar-nivel-8 ]   if num = 9  [ cargar-nivel-9 ]
+
+  if num = 10 [ cargar-nivel-10 ]  if num = 11 [ cargar-nivel-11 ]  if num = 12 [ cargar-nivel-12 ]
+
+  if num = 13 [ cargar-nivel-13 ]  if num = 14 [ cargar-nivel-14 ]  if num = 15 [ cargar-nivel-15 ]
+
+  if num = 16 [ cargar-nivel-16 ]  if num = 17 [ cargar-nivel-17 ]  if num = 18 [ cargar-nivel-18 ]
+
+
+
+  generar-jarrones-nivel
+
+end
+
+
+
+to cargar-nivel-1
+
+  set nombre-nivel "1 - El Pacto (Controles)" set img-fondo-actual img-fondo-1 abrir-puerta
+
+end
+
+
+
+to cargar-nivel-2
+
+  set nombre-nivel "2 - Círculo I: El Limbo" set puerta-abierta? false set img-fondo-actual img-fondo-2
+
+  configurar-arena-base 2 (black + 1)
+
+  ask patches with [ not es-pared? ] [
+
+    if (abs (pxcor - (pycor * 0.22)) <= 1.8) or (distancexy 0 0 < 3.0) [ set es-rio? true set pcolor blue - 2 ]
+
+  ]
+
+  ask jugadores [ setxy (-7) (min-pycor + 4) ]
+
+  ask puertas   [ setxy (-7) (max-pycor - 2) ]
+
+  crear-fantasma-en (-10) 8  crear-fantasma-en (-5) 5  crear-fantasma-en (-9) 0
+
+  create-llorones 1 [
+
+    ifelse img-lloron-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "face sad" set color sky set size 2.0 set vida-enemigo (escalar-vida 4)
+
+    set cooldown-disparo (escalar-cooldown 38) set tiempo-golpe 0 set tiempo-ataque-lloron 0
+
+    set dir-rio 1 set dir-vista 180 setxy 0 0
+
+  ]
+
+end
+
+
+
+to cargar-nivel-3
+
+  set nombre-nivel "3 - Altar del Pacto I" set puerta-abierta? false set img-fondo-actual img-fondo-perks
+
+  ask patches with [ not es-pared? ] [ set pcolor violet - 4 ]
+
+  crear-perk -6 0 "dano" red "Daño +1"  crear-perk 0 0 "velocidad" cyan "Vel +"  crear-perk 6 0 "vida" green "Vida +1"
+
+end
+
+
+
+to cargar-nivel-4
+
+  set nombre-nivel "4 - Círculo II: La Lujuria" set puerta-abierta? false set img-fondo-actual img-fondo-4
+
+  ask patches with [ not es-pared? ] [ set pcolor magenta - 4 ]
+
+  let ex (max-pxcor - 3) let ey (max-pycor - 3)
+
+  crear-tornado-en (- ex) ey  crear-tornado-en ex ey  crear-tornado-en (- ex) (- ey)  crear-tornado-en ex (- ey)
+
+  create-embestidores 1 [
+
+    ifelse img-embestidor-mov1 != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "pentagon" set color red - 1 set size 2.8 set vida-enemigo (escalar-vida 9)
+
+    set vel-enemigo (escalar-velocidad 0.13) set tiempo-golpe 0 set estado "persiguiendo"
+
+    set timer-estado 0 set cooldown-embestida (escalar-cooldown 30) set dir-embestida 180 set dir-vista 180 setxy 0 4
+
+  ]
+
+end
+
+
+
+to cargar-nivel-5
+
+  set nombre-nivel "5 - Altar del Pacto II" set puerta-abierta? false set img-fondo-actual img-fondo-perks
+
+  ask patches with [ not es-pared? ] [ set pcolor violet - 4 ]
+
+  crear-perk -6 0 "rango" cyan "Rango +"  crear-perk 0 0 "cadencia" orange "Cadencia +"  crear-perk 6 0 "area" lime "Área +"
+
+end
+
+
+
+to cargar-nivel-6
+
+  set nombre-nivel "6 - JEFE: Círculo III - La Gula" set puerta-abierta? false set img-fondo-actual img-fondo-6
+
+  ask patches with [ not es-pared? ] [ set pcolor green - 4 ]
+
+  let vida-j (escalar-vida 26)
+
+  create-jefes-gula 1 [
+
+    ifelse img-gula-estatica != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "circle" set color green - 1 set size 3.8 set fase 1 set vida-max-jefe vida-j set vida-enemigo vida-j
+
+    set vel-enemigo (escalar-velocidad 0.13) set tiempo-golpe 0 set estado "persiguiendo" set timer-estado 0
+
+    set cooldown-salto (escalar-cooldown 40) set radio-area 4.5 setxy 0 5
+
+  ]
+
+end
+
+
+
+to cargar-nivel-7
+
+  set nombre-nivel "7 - Tienda del Inframundo" set img-fondo-actual img-fondo-7
+
+  ask patches with [ not es-pared? ] [ set pcolor brown - 3 ] abrir-puerta
+
+  crear-objeto-tienda -5 0 "laser" 5 red "Pistola Láser (5$)"  crear-objeto-tienda 5 0 "brujula" 5 yellow "Brújula (5$)"
+
+end
+
+
+
+to cargar-nivel-8
+
+  set nombre-nivel "8 - Círculo IV: La Avaricia" set puerta-abierta? false set img-fondo-actual img-fondo-8
+
+  ask patches with [ not es-pared? ] [ set pcolor yellow - 4 ]
+
+  crear-bolsa-oro-en -5 5  crear-bolsa-oro-en 5 5
+
+  crear-bola-oro-en -6 7 1 0.26  crear-bola-oro-en 6 0 -1 0.30  crear-bola-oro-en -4 -6 1 0.24
+
+end
+
+
+
+to cargar-nivel-9
+
+  set nombre-nivel "9 - Tienda de Estadísticas I" set img-fondo-actual img-fondo-7
+
+  ask patches with [ not es-pared? ] [ set pcolor violet - 4 ] abrir-puerta
+
+  crear-objeto-tienda -6 0 "stat-dano" 5 red "Daño + (5$)"  crear-objeto-tienda 0 0 "stat-velocidad" 5 cyan "Vel + (5$)"  crear-objeto-tienda 6 0 "stat-cadencia" 5 orange "Cadencia + (5$)"
+
+end
+
+
+
+to cargar-nivel-10
+
+  set nombre-nivel "10 - Círculo V: La Ira" set puerta-abierta? false set img-fondo-actual img-fondo-10
+
+  ask patches with [ not es-pared? ] [ set pcolor red - 4 ]
+
+  crear-fantasma-enjambre-en -9 7   crear-fantasma-enjambre-en 9 7   crear-fantasma-enjambre-en -4 6  crear-fantasma-enjambre-en 4 6
+
+  crear-fantasma-enjambre-en -8 1   crear-fantasma-enjambre-en 8 1   crear-fantasma-enjambre-en -5 -3 crear-fantasma-enjambre-en 5 -3
+
+end
+
+
+
+to cargar-nivel-11
+
+  set nombre-nivel "11 - Tienda de Estadísticas II" set img-fondo-actual img-fondo-7
+
+  ask patches with [ not es-pared? ] [ set pcolor violet - 4 ] abrir-puerta
+
+  crear-objeto-tienda -6 0 "stat-vida" 5 green "Vida + (5$)"  crear-objeto-tienda 0 0 "stat-rango" 5 cyan "Rango + (5$)"  crear-objeto-tienda 6 0 "stat-dano" 5 red "Daño + (5$)"
+
+end
+
+
+
+to cargar-nivel-12
+
+  set nombre-nivel "12 - JEFE: Círculo VI - La Herejía" set puerta-abierta? false set img-fondo-actual img-fondo-12
+
+  ask patches with [ not es-pared? ] [ set pcolor magenta - 4 ]
+
+  let dano-actual ifelse-value (any? jugadores) [ [dano] of one-of jugadores ] [ 1 ]
+
+  let vida-padre max (list 34 (round (dano-actual * 21)))
+
+  create-jefes-herejia 1 [
+
+    ifelse img-herejia-rezando != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "person" set color violet set size 3.2 set vida-max-jefe vida-padre set vida-enemigo vida-padre
+
+    set tiempo-golpe 0 set estado "rezando" set timer-estado 0 set cooldown-ataque-jefe 0 set dano-en-fase 0 setxy 0 4
+
+  ]
+
+end
+
+
+
+to cargar-nivel-13
+
+  set nombre-nivel "13 - Altar de Evolución" set puerta-abierta? false set img-fondo-actual img-fondo-perks
+
+  ask patches with [ not es-pared? ] [ set pcolor violet - 4 ]
+
+  crear-perk -5 0 "escopeta" orange "Escopeta (3x, -Rango)"  crear-perk 5 0 "largo" cyan "Lanza (+Rango, Delgado)"
+
+end
+
+
+
+to cargar-nivel-14
+
+  set nombre-nivel "14 - Círculo VII: La Violencia" set puerta-abierta? false set img-fondo-actual img-fondo-14
+
+  ask patches with [ not es-pared? ] [ set pcolor red - 3 ]
+
+  crear-fantasma-pasivo-en -9 7  crear-fantasma-pasivo-en 9 7  crear-fantasma-pasivo-en -3 6  crear-fantasma-pasivo-en 3 6
+
+  crear-fantasma-pasivo-en -8 0  crear-fantasma-pasivo-en 8 0  crear-fantasma-pasivo-en -6 -5 crear-fantasma-pasivo-en 6 -5
+
+  crear-fantasma-ira-en -5 8  crear-fantasma-ira-en 5 8
+
+end
+
+
+
+to cargar-nivel-15
+
+  set nombre-nivel "15 - Tienda de Estadísticas III" set img-fondo-actual img-fondo-7
+
+  ask patches with [ not es-pared? ] [ set pcolor violet - 4 ] abrir-puerta
+
+  crear-objeto-tienda -6 0 "stat-dano" 5 red "Daño + (5$)"  crear-objeto-tienda 0 0 "stat-velocidad" 5 cyan "Vel + (5$)"  crear-objeto-tienda 6 0 "stat-cadencia" 5 orange "Cadencia + (5$)"
+
+end
+
+
+
+to cargar-nivel-16
+
+  set nombre-nivel "16 - Círculo VIII: El Fraude" set puerta-abierta? false set img-fondo-actual img-fondo-16
+
+  ask patches with [ not es-pared? ] [ set pcolor violet - 3 ]
+
+  crear-fantasma-fraude-en -9 7  crear-fantasma-fraude-en 9 7  crear-fantasma-fraude-en -3 8  crear-fantasma-fraude-en 3 8
+
+  crear-fantasma-fraude-en -8 1  crear-fantasma-fraude-en 8 1  crear-fantasma-fraude-en -5 -3 crear-fantasma-fraude-en 5 -3
+
+end
+
+
+
+to cargar-nivel-17
+
+  set nombre-nivel "17 - Tienda Especial (Q)" set img-fondo-actual img-fondo-7
+
+  ask patches with [ not es-pared? ] [ set pcolor brown - 3 ] abrir-puerta
+
+  crear-objeto-tienda -5 0 "implosion" 5 magenta "Implosión (5$)"  crear-objeto-tienda 5 0 "pildora" 5 lime "Píldora (5$)"
+
+end
+
+
+
+to cargar-nivel-18
+
+  set nombre-nivel "18 - JEFE FINAL: Círculo IX - Demonio Limón" set puerta-abierta? false set img-fondo-actual img-fondo-18
+
+  ask patches with [ not es-pared? ] [ set pcolor red - 4 ]
+
+  ask puertas [ hide-turtle ]
+
+  create-jefes-limon 1 [
+
+    ifelse img-limon-f1-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "pentagon" set color yellow - 1 set size 2.8 set fase 1
+
+    set vida-max-jefe 26 set vida-enemigo 26 set vel-enemigo 0.25
+
+    set tiempo-golpe 0 set estado "esquinas" set timer-estado 0 set cooldown-ataque 21
+
+    set esquina-actual 0 set destino-x 0 set destino-y 0 set radio-area 5.5
+
+    set dir-vista 180 set timer-escape 0 set escape-x 0 set escape-y 0 setxy 0 6
+
+  ]
+
+end
+
+
+
+; --- Creación de entidades ---
+
+
+
+to generar-jarrones-nivel
+
+  let cantidad (3 + random 3)
+
+  let obstaculos (turtle-set jugadores perks objetos-tienda tornados-estaticos jefes-herejia jefes-limon)
+
+  let bordes-libres patches with [
+
+    (not es-pared?) and (not es-rio?) and any? neighbors4 with [ es-pared? ] and
+
+    all? puertas [ distance myself > 3.5 ] and all? obstaculos [ distance myself > 2.5 ]
+
+  ]
+
+  ask n-of (min (list cantidad (count bordes-libres))) bordes-libres [
+
+    sprout-jarrones 1 [ ifelse img-jarron != nobody [ hide-turtle ] [ show-turtle ] set shape "cylinder" set color brown + 1 set size 1.5 ]
+
+  ]
+
+end
+
+
+
+to crear-fantasma-en [ px py ]
+
+  create-fantasmas 1 [
+
+    ifelse img-fantasma-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "circle" set color gray + 2 set size 1.6 set vida-enemigo (escalar-vida 3)
+
+    set vel-enemigo (escalar-velocidad (0.13 + random-float 0.03)) set tiempo-golpe 0 set dir-vista 180 setxy px py
+
+  ]
+
+end
+
+
+
+to crear-tornado-en [ px py ]
+
+  create-tornados-estaticos 1 [
+
+    ifelse img-tornado-1 != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "star" set color pink + 1 set size 2.0 set vida-enemigo (escalar-vida 4)
+
+    set cooldown-disparo (escalar-cooldown (25 + random 40)) set tiempo-golpe 0 setxy px py
+
+  ]
+
+end
+
+
+
+to crear-bolsa-oro-en [ px py ]
+
+  create-bolsas-oro 1 [
+
+    ifelse img-bolsa-oro-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "pentagon" set color yellow - 1 set size 2.0 set vida-enemigo (escalar-vida 10)
+
+    set vel-enemigo (escalar-velocidad 0.17) set tiempo-golpe 0 set monedas-soltadas 0
+
+    set dir-vista 180 set timer-escape 0 set escape-x 0 set escape-y 0 setxy px py
+
+  ]
+
+end
+
+
+
+to crear-bola-oro-en [ px py dir vel ]
+
+  create-bolas-oro 1 [
+
+    ifelse img-bola-oro-der != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "circle" set color orange + 1 set size 3.0 set dir-x dir set vel-bola (escalar-velocidad vel) setxy px py
+
+  ]
+
+end
+
+
+
+to crear-fantasma-enjambre-en [ px py ]
+
+  create-fantasmas-enjambre 1 [
+
+    ifelse img-enjambre-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "circle" set color orange - 1 set size 1.6 set vida-enemigo 1
+
+    set vel-enemigo (escalar-velocidad 0.12) set tiempo-golpe 0 set rumbo random 360
+
+    set timer-rumbo 20 + random 30 set enojado? false set dir-vista 180 setxy px py
+
+  ]
+
+end
+
+
+
+to crear-fantasma-pasivo-en [ px py ]
+
+  create-fantasmas-pasivos 1 [
+
+    ifelse img-pasivo-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "circle" set color sky + 2 set size 1.5 set vida-enemigo 1 set vel-enemigo 0.11
+
+    set tiempo-golpe 0 set rumbo random 360 set timer-rumbo 20 + random 30 set dir-vista 180 setxy px py
+
+  ]
+
+end
+
+
+
+to crear-fantasma-ira-en [ px py ]
+
+  create-fantasmas-ira 1 [
+
+    ifelse img-ira-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "triangle" set color red - 1 set size 2.0 set vida-enemigo (escalar-vida 6)
+
+    set vel-enemigo (escalar-velocidad 0.15) set tiempo-golpe 0 set estado "cazando"
+
+    set timer-retirada 0 set timer-furia 0 set dir-vista 180 set timer-escape 0 set escape-x 0 set escape-y 0 setxy px py
+
+  ]
+
+end
+
+
+
+to crear-fantasma-fraude-en [ px py ]
+
+  let opciones [ "dano" "velocidad" "vida" "rango" "cadencia" ]
+
+  create-fantasmas-fraude 1 [
+
+    ifelse img-fraude-abajo != nobody [ hide-turtle ] [ show-turtle ]
+
+    set shape "person" set color violet + 1 set size 1.8 set vida-enemigo 2
+
+    set vel-enemigo (escalar-velocidad 0.085) set tiempo-golpe 0 set estado "acercando"
+
+    set timer-huida 0 set timer-boost 0 set perk-falsa one-of opciones set dir-vista 180
+
+    set timer-escape 0 set escape-x 0 set escape-y 0 setxy px py
+
+  ]
+
+end
+
+
+
+to crear-objeto-tienda [ px py tipo costo col etiqueta ]
+
+  create-objetos-tienda 1 [
+
+    setxy px py set shape "box" set size ifelse-value ((obtener-sprite-tienda tipo) != nobody) [ 0.01 ] [ 2.0 ]
+
+    set color col set tipo-objeto tipo set costo-objeto costo set label etiqueta set label-color white
+
+  ]
+
+end
+
+
+
+to crear-perk [ px py tipo col etiqueta ]
+
+  create-perks 1 [
+
+    setxy px py set shape "star" set size ifelse-value ((obtener-sprite-perk tipo) != nobody) [ 0.01 ] [ 1.8 ]
+
+    set color col set tipo-perk tipo set es-drop? false set label etiqueta set label-color white
+
+  ]
+
+end
+
+
+
+; --- Partículas y monitores ---
+
+
+
+to generar-particulas [ px py col cantidad ]
+
+  hatch-particulas cantidad [
+
+    show-turtle setxy px py set shape "dot" set color col set size 0.6 set heading random 360 set vida-particula 8
+
+  ]
+
+end
+
+
+
+to actualizar-particulas
+
+  ask particulas [
+
+    set vida-particula vida-particula - 1
+
+    if vida-particula <= 0 or not can-move? 0.25 [ die ]
+
+    fd 0.25 set size size * 0.85
+
+  ]
+
+end
+
+
+
+to-report texto-vidas
+
+  if not any? jugadores [ report "0" ]
+
+  report (word [vidas] of one-of jugadores " / " [vidas-max] of one-of jugadores)
+
+end
+
+
+
+to-report texto-monedas    report monedas-totales end
+
+to-report texto-dificultad report (word dificultad-actual " / 5") end
+
+
+
+to-report texto-jefe
+
+  if any? jefes-gula    [ report (word "Gula HP: " ceiling (sum [vida-enemigo] of jefes-gula)) ]
+
+  if any? jefes-herejia [ report (word "Herejía HP: " ceiling (sum [vida-enemigo] of jefes-herejia)) ]
+
+  if any? jefes-limon   [ report (word "Limón F" [fase] of one-of jefes-limon " HP: " ceiling (sum [vida-enemigo] of jefes-limon)) ]
+
+  report "-"
+
+end
+
+
+
+to-report texto-objeto
+
+  if not any? jugadores [ report "Ninguno" ]
+
+  let j one-of jugadores
+
+  let obj [objeto-equipado] of j
+
+  if obj = "ninguno" [ report "Ninguno" ]
+
+  let tiempo-cd [cooldown-objeto] of j
+
+  ifelse tiempo-cd <= 0 [ report (word obj " [LISTO - E]") ] [ report (word obj " (" (ceiling (tiempo-cd / 31.6)) "s)") ]
+
+end
+
+
+
+to-report texto-habilidad-q
+
+  if not any? jugadores [ report "Ninguna" ]
+
+  let j one-of jugadores
+
+  let hab [habilidad-q] of j
+
+  if hab = "ninguna" [ report "Ninguna" ]
+
+  let tiempo-cd [cooldown-q] of j
+
+  ifelse tiempo-cd <= 0 [ report (word hab " [LISTA - Q]") ] [ report (word hab " (" (ceiling (tiempo-cd / 31.6)) "s)") ]
+
+end]]></code>
+  <widgets>
+    <view x="675" wrappingAllowedX="false" y="5" frameRate="30.0" minPycor="-16" height="739" showTickCounter="true" patchSize="22.3" fontSize="10" wrappingAllowedY="false" width="739" tickCounterLabel="ticks" maxPycor="16" updateMode="0" maxPxcor="16" minPxcor="-16"></view>
+    <button x="40" y="35" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="setup">setup</button>
+    <button x="105" y="35" height="40" disableUntilTicks="false" forever="true" kind="Observer" width="55" display="go">go</button>
+    <button x="155" actionKey="W" y="185" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="w">mover-arriba</button>
+    <button x="205" actionKey="D" y="220" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="d">mover-derecha</button>
+    <button x="105" actionKey="A" y="220" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="a">mover-izquierda</button>
+    <button x="155" actionKey="S" y="255" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="s">mover-abajo</button>
+    <button x="155" actionKey="J" y="220" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="j">atacar</button>
+    <monitor x="195" precision="17" y="35" height="60" fontSize="11" width="100" display="Nivel">nombre-nivel</monitor>
+    <monitor x="315" precision="17" y="35" height="60" fontSize="11" width="100" display="Vidas">texto-vidas</monitor>
+    <monitor x="440" precision="17" y="35" height="60" fontSize="11" width="100" display="Monedas">texto-monedas</monitor>
+    <button x="210" actionKey="E" y="185" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="70" display="objeto 1">usar-objeto</button>
+    <button x="70" actionKey="Q" y="180" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="125" display="Habilidad Especial">usar-habilidad-q</button>
+    <monitor x="440" precision="17" y="105" height="60" fontSize="11" width="100">texto-jefe</monitor>
+    <monitor x="440" precision="17" y="185" height="60" fontSize="11" width="100">texto-objeto</monitor>
+    <monitor x="435" precision="17" y="255" height="60" fontSize="11" width="100">texto-habilidad-q</monitor>
+  </widgets>
+  <info>## WHAT IS IT?
+
+(a general understanding of what the model is trying to show or explain)
+
+## HOW IT WORKS
+
+(what rules the agents use to create the overall behavior of the model)
+
+## HOW TO USE IT
+
+(how to use the model, including a description of each of the items in the Interface tab)
+
+## THINGS TO NOTICE
+
+(suggested things for the user to notice while running the model)
+
+## THINGS TO TRY
+
+(suggested things for the user to try to do (move sliders, switches, etc.) with the model)
+
+## EXTENDING THE MODEL
+
+(suggested things to add or change in the Code tab to make the model more complicated, detailed, accurate, etc.)
+
+## NETLOGO FEATURES
+
+(interesting or unusual features of NetLogo that the model uses, particularly in the Code tab; or where workarounds were needed for missing features)
+
+## RELATED MODELS
+
+(models in the NetLogo Models Library and elsewhere which are of related interest)
+
+## CREDITS AND REFERENCES
+
+(a reference to the model's URL on the web if it has one, as well as any other necessary credits, citations, and links)
+</info>
+  <turtleShapes>
+    <shape name="default" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="5"></point>
+        <point x="40" y="250"></point>
+        <point x="150" y="205"></point>
+        <point x="260" y="250"></point>
+      </polygon>
+    </shape>
+    <shape name="airplane" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="0"></point>
+        <point x="135" y="15"></point>
+        <point x="120" y="60"></point>
+        <point x="120" y="105"></point>
+        <point x="15" y="165"></point>
+        <point x="15" y="195"></point>
+        <point x="120" y="180"></point>
+        <point x="135" y="240"></point>
+        <point x="105" y="270"></point>
+        <point x="120" y="285"></point>
+        <point x="150" y="270"></point>
+        <point x="180" y="285"></point>
+        <point x="210" y="270"></point>
+        <point x="165" y="240"></point>
+        <point x="180" y="180"></point>
+        <point x="285" y="195"></point>
+        <point x="285" y="165"></point>
+        <point x="180" y="105"></point>
+        <point x="180" y="60"></point>
+        <point x="165" y="15"></point>
+      </polygon>
+    </shape>
+    <shape name="arrow" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="0"></point>
+        <point x="0" y="150"></point>
+        <point x="105" y="150"></point>
+        <point x="105" y="293"></point>
+        <point x="195" y="293"></point>
+        <point x="195" y="150"></point>
+        <point x="300" y="150"></point>
+      </polygon>
+    </shape>
+    <shape name="box" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="285"></point>
+        <point x="285" y="225"></point>
+        <point x="285" y="75"></point>
+        <point x="150" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="135"></point>
+        <point x="15" y="75"></point>
+        <point x="150" y="15"></point>
+        <point x="285" y="75"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="15" y="75"></point>
+        <point x="15" y="225"></point>
+        <point x="150" y="285"></point>
+        <point x="150" y="135"></point>
+      </polygon>
+      <line endX="150" startY="285" marked="false" color="255" endY="135" startX="150"></line>
+      <line endX="15" startY="135" marked="false" color="255" endY="75" startX="150"></line>
+      <line endX="285" startY="135" marked="false" color="255" endY="75" startX="150"></line>
+    </shape>
+    <shape name="bug" rotatable="true" editableColorIndex="0">
+      <circle x="96" y="182" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="110" y="127" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <circle x="110" y="75" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <line endX="80" startY="100" marked="true" color="-1920102913" endY="30" startX="150"></line>
+      <line endX="220" startY="100" marked="true" color="-1920102913" endY="30" startX="150"></line>
+    </shape>
+    <shape name="butterfly" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="165"></point>
+        <point x="209" y="199"></point>
+        <point x="225" y="225"></point>
+        <point x="225" y="255"></point>
+        <point x="195" y="270"></point>
+        <point x="165" y="255"></point>
+        <point x="150" y="240"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="165"></point>
+        <point x="89" y="198"></point>
+        <point x="75" y="225"></point>
+        <point x="75" y="255"></point>
+        <point x="105" y="270"></point>
+        <point x="135" y="255"></point>
+        <point x="150" y="240"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="139" y="148"></point>
+        <point x="100" y="105"></point>
+        <point x="55" y="90"></point>
+        <point x="25" y="90"></point>
+        <point x="10" y="105"></point>
+        <point x="10" y="135"></point>
+        <point x="25" y="180"></point>
+        <point x="40" y="195"></point>
+        <point x="85" y="194"></point>
+        <point x="139" y="163"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="162" y="150"></point>
+        <point x="200" y="105"></point>
+        <point x="245" y="90"></point>
+        <point x="275" y="90"></point>
+        <point x="290" y="105"></point>
+        <point x="290" y="135"></point>
+        <point x="275" y="180"></point>
+        <point x="260" y="195"></point>
+        <point x="215" y="195"></point>
+        <point x="162" y="165"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="255"></point>
+        <point x="135" y="225"></point>
+        <point x="120" y="150"></point>
+        <point x="135" y="120"></point>
+        <point x="150" y="105"></point>
+        <point x="165" y="120"></point>
+        <point x="180" y="150"></point>
+        <point x="165" y="225"></point>
+      </polygon>
+      <circle x="135" y="90" marked="false" color="255" diameter="30" filled="true"></circle>
+      <line endX="195" startY="105" marked="false" color="255" endY="60" startX="150"></line>
+      <line endX="105" startY="105" marked="false" color="255" endY="60" startX="150"></line>
+    </shape>
+    <shape name="car" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="300" y="180"></point>
+        <point x="279" y="164"></point>
+        <point x="261" y="144"></point>
+        <point x="240" y="135"></point>
+        <point x="226" y="132"></point>
+        <point x="213" y="106"></point>
+        <point x="203" y="84"></point>
+        <point x="185" y="63"></point>
+        <point x="159" y="50"></point>
+        <point x="135" y="50"></point>
+        <point x="75" y="60"></point>
+        <point x="0" y="150"></point>
+        <point x="0" y="165"></point>
+        <point x="0" y="225"></point>
+        <point x="300" y="225"></point>
+        <point x="300" y="180"></point>
+      </polygon>
+      <circle x="180" y="180" marked="false" color="255" diameter="90" filled="true"></circle>
+      <circle x="30" y="180" marked="false" color="255" diameter="90" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="162" y="80"></point>
+        <point x="132" y="78"></point>
+        <point x="134" y="135"></point>
+        <point x="209" y="135"></point>
+        <point x="194" y="105"></point>
+        <point x="189" y="96"></point>
+        <point x="180" y="89"></point>
+      </polygon>
+      <circle x="47" y="195" marked="true" color="-1920102913" diameter="58" filled="true"></circle>
+      <circle x="195" y="195" marked="true" color="-1920102913" diameter="58" filled="true"></circle>
+    </shape>
+    <shape name="circle" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+    </shape>
+    <shape name="circle 2" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+    </shape>
+    <shape name="cow" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="200" y="193"></point>
+        <point x="197" y="249"></point>
+        <point x="179" y="249"></point>
+        <point x="177" y="196"></point>
+        <point x="166" y="187"></point>
+        <point x="140" y="189"></point>
+        <point x="93" y="191"></point>
+        <point x="78" y="179"></point>
+        <point x="72" y="211"></point>
+        <point x="49" y="209"></point>
+        <point x="48" y="181"></point>
+        <point x="37" y="149"></point>
+        <point x="25" y="120"></point>
+        <point x="25" y="89"></point>
+        <point x="45" y="72"></point>
+        <point x="103" y="84"></point>
+        <point x="179" y="75"></point>
+        <point x="198" y="76"></point>
+        <point x="252" y="64"></point>
+        <point x="272" y="81"></point>
+        <point x="293" y="103"></point>
+        <point x="285" y="121"></point>
+        <point x="255" y="121"></point>
+        <point x="242" y="118"></point>
+        <point x="224" y="167"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="73" y="210"></point>
+        <point x="86" y="251"></point>
+        <point x="62" y="249"></point>
+        <point x="48" y="208"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="25" y="114"></point>
+        <point x="16" y="195"></point>
+        <point x="9" y="204"></point>
+        <point x="23" y="213"></point>
+        <point x="25" y="200"></point>
+        <point x="39" y="123"></point>
+      </polygon>
+    </shape>
+    <shape name="cylinder" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+    </shape>
+    <shape name="dot" rotatable="false" editableColorIndex="0">
+      <circle x="90" y="90" marked="true" color="-1920102913" diameter="120" filled="true"></circle>
+    </shape>
+    <shape name="face happy" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="8" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="255"></point>
+        <point x="90" y="239"></point>
+        <point x="62" y="213"></point>
+        <point x="47" y="191"></point>
+        <point x="67" y="179"></point>
+        <point x="90" y="203"></point>
+        <point x="109" y="218"></point>
+        <point x="150" y="225"></point>
+        <point x="192" y="218"></point>
+        <point x="210" y="203"></point>
+        <point x="227" y="181"></point>
+        <point x="251" y="194"></point>
+        <point x="236" y="217"></point>
+        <point x="212" y="240"></point>
+      </polygon>
+    </shape>
+    <shape name="face neutral" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="7" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <rectangle endX="240" startY="195" marked="false" color="255" endY="225" startX="60" filled="true"></rectangle>
+    </shape>
+    <shape name="face sad" rotatable="false" editableColorIndex="0">
+      <circle x="8" y="8" marked="true" color="-1920102913" diameter="285" filled="true"></circle>
+      <circle x="60" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <circle x="180" y="75" marked="false" color="255" diameter="60" filled="true"></circle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="150" y="168"></point>
+        <point x="90" y="184"></point>
+        <point x="62" y="210"></point>
+        <point x="47" y="232"></point>
+        <point x="67" y="244"></point>
+        <point x="90" y="220"></point>
+        <point x="109" y="205"></point>
+        <point x="150" y="198"></point>
+        <point x="192" y="205"></point>
+        <point x="210" y="220"></point>
+        <point x="227" y="242"></point>
+        <point x="251" y="229"></point>
+        <point x="236" y="206"></point>
+        <point x="212" y="183"></point>
+      </polygon>
+    </shape>
+    <shape name="fish" rotatable="false" editableColorIndex="0">
+      <polygon color="-1" filled="true" marked="false">
+        <point x="44" y="131"></point>
+        <point x="21" y="87"></point>
+        <point x="15" y="86"></point>
+        <point x="0" y="120"></point>
+        <point x="15" y="150"></point>
+        <point x="0" y="180"></point>
+        <point x="13" y="214"></point>
+        <point x="20" y="212"></point>
+        <point x="45" y="166"></point>
+      </polygon>
+      <polygon color="-1" filled="true" marked="false">
+        <point x="135" y="195"></point>
+        <point x="119" y="235"></point>
+        <point x="95" y="218"></point>
+        <point x="76" y="210"></point>
+        <point x="46" y="204"></point>
+        <point x="60" y="165"></point>
+      </polygon>
+      <polygon color="-1" filled="true" marked="false">
+        <point x="75" y="45"></point>
+        <point x="83" y="77"></point>
+        <point x="71" y="103"></point>
+        <point x="86" y="114"></point>
+        <point x="166" y="78"></point>
+        <point x="135" y="60"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="30" y="136"></point>
+        <point x="151" y="77"></point>
+        <point x="226" y="81"></point>
+        <point x="280" y="119"></point>
+        <point x="292" y="146"></point>
+        <point x="292" y="160"></point>
+        <point x="287" y="170"></point>
+        <point x="270" y="195"></point>
+        <point x="195" y="210"></point>
+        <point x="151" y="212"></point>
+        <point x="30" y="166"></point>
+      </polygon>
+      <circle x="215" y="106" marked="false" color="255" diameter="30" filled="true"></circle>
+    </shape>
+    <shape name="flag" rotatable="false" editableColorIndex="0">
+      <rectangle endX="75" startY="15" marked="true" color="-1920102913" endY="300" startX="60" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="90" y="150"></point>
+        <point x="270" y="90"></point>
+        <point x="90" y="30"></point>
+      </polygon>
+      <line endX="90" startY="135" marked="true" color="-1920102913" endY="135" startX="75"></line>
+      <line endX="90" startY="45" marked="true" color="-1920102913" endY="45" startX="75"></line>
+    </shape>
+    <shape name="flower" rotatable="false" editableColorIndex="0">
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="135" y="120"></point>
+        <point x="165" y="165"></point>
+        <point x="180" y="210"></point>
+        <point x="180" y="240"></point>
+        <point x="150" y="300"></point>
+        <point x="165" y="300"></point>
+        <point x="195" y="240"></point>
+        <point x="195" y="195"></point>
+        <point x="165" y="135"></point>
+      </polygon>
+      <circle x="85" y="132" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="130" y="147" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="192" y="85" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="85" y="40" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="177" y="40" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="177" y="132" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="70" y="85" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="130" y="25" marked="true" color="-1920102913" diameter="38" filled="true"></circle>
+      <circle x="96" y="51" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="113" y="68" marked="false" color="255" diameter="74" filled="true"></circle>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="189" y="233"></point>
+        <point x="219" y="188"></point>
+        <point x="249" y="173"></point>
+        <point x="279" y="188"></point>
+        <point x="234" y="218"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="180" y="255"></point>
+        <point x="150" y="210"></point>
+        <point x="105" y="210"></point>
+        <point x="75" y="240"></point>
+        <point x="135" y="240"></point>
+      </polygon>
+    </shape>
+    <shape name="house" rotatable="false" editableColorIndex="0">
+      <rectangle endX="255" startY="120" marked="true" color="-1920102913" endY="285" startX="45" filled="true"></rectangle>
+      <rectangle endX="180" startY="210" marked="false" color="255" endY="285" startX="120" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="15" y="120"></point>
+        <point x="150" y="15"></point>
+        <point x="285" y="120"></point>
+      </polygon>
+      <line endX="270" startY="120" marked="false" color="255" endY="120" startX="30"></line>
+    </shape>
+    <shape name="leaf" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="210"></point>
+        <point x="135" y="195"></point>
+        <point x="120" y="210"></point>
+        <point x="60" y="210"></point>
+        <point x="30" y="195"></point>
+        <point x="60" y="180"></point>
+        <point x="60" y="165"></point>
+        <point x="15" y="135"></point>
+        <point x="30" y="120"></point>
+        <point x="15" y="105"></point>
+        <point x="40" y="104"></point>
+        <point x="45" y="90"></point>
+        <point x="60" y="90"></point>
+        <point x="90" y="105"></point>
+        <point x="105" y="120"></point>
+        <point x="120" y="120"></point>
+        <point x="105" y="60"></point>
+        <point x="120" y="60"></point>
+        <point x="135" y="30"></point>
+        <point x="150" y="15"></point>
+        <point x="165" y="30"></point>
+        <point x="180" y="60"></point>
+        <point x="195" y="60"></point>
+        <point x="180" y="120"></point>
+        <point x="195" y="120"></point>
+        <point x="210" y="105"></point>
+        <point x="240" y="90"></point>
+        <point x="255" y="90"></point>
+        <point x="263" y="104"></point>
+        <point x="285" y="105"></point>
+        <point x="270" y="120"></point>
+        <point x="285" y="135"></point>
+        <point x="240" y="165"></point>
+        <point x="240" y="180"></point>
+        <point x="270" y="195"></point>
+        <point x="240" y="210"></point>
+        <point x="180" y="210"></point>
+        <point x="165" y="195"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="195"></point>
+        <point x="135" y="240"></point>
+        <point x="120" y="255"></point>
+        <point x="105" y="255"></point>
+        <point x="105" y="285"></point>
+        <point x="135" y="285"></point>
+        <point x="165" y="240"></point>
+        <point x="165" y="195"></point>
+      </polygon>
+    </shape>
+    <shape name="line" rotatable="true" editableColorIndex="0">
+      <line endX="150" startY="0" marked="true" color="-1920102913" endY="300" startX="150"></line>
+    </shape>
+    <shape name="line half" rotatable="true" editableColorIndex="0">
+      <line endX="150" startY="0" marked="true" color="-1920102913" endY="150" startX="150"></line>
+    </shape>
+    <shape name="pentagon" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="15"></point>
+        <point x="15" y="120"></point>
+        <point x="60" y="285"></point>
+        <point x="240" y="285"></point>
+        <point x="285" y="120"></point>
+      </polygon>
+    </shape>
+    <shape name="person" rotatable="false" editableColorIndex="0">
+      <circle x="110" y="5" marked="true" color="-1920102913" diameter="80" filled="true"></circle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="105" y="90"></point>
+        <point x="120" y="195"></point>
+        <point x="90" y="285"></point>
+        <point x="105" y="300"></point>
+        <point x="135" y="300"></point>
+        <point x="150" y="225"></point>
+        <point x="165" y="300"></point>
+        <point x="195" y="300"></point>
+        <point x="210" y="285"></point>
+        <point x="180" y="195"></point>
+        <point x="195" y="90"></point>
+      </polygon>
+      <rectangle endX="172" startY="79" marked="true" color="-1920102913" endY="94" startX="127" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="195" y="90"></point>
+        <point x="240" y="150"></point>
+        <point x="225" y="180"></point>
+        <point x="165" y="105"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="105" y="90"></point>
+        <point x="60" y="150"></point>
+        <point x="75" y="180"></point>
+        <point x="135" y="105"></point>
+      </polygon>
+    </shape>
+    <shape name="plant" rotatable="false" editableColorIndex="0">
+      <rectangle endX="165" startY="90" marked="true" color="-1920102913" endY="300" startX="135" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="255"></point>
+        <point x="90" y="210"></point>
+        <point x="45" y="195"></point>
+        <point x="75" y="255"></point>
+        <point x="135" y="285"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="255"></point>
+        <point x="210" y="210"></point>
+        <point x="255" y="195"></point>
+        <point x="225" y="255"></point>
+        <point x="165" y="285"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="180"></point>
+        <point x="90" y="135"></point>
+        <point x="45" y="120"></point>
+        <point x="75" y="180"></point>
+        <point x="135" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="180"></point>
+        <point x="165" y="210"></point>
+        <point x="225" y="180"></point>
+        <point x="255" y="120"></point>
+        <point x="210" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="105"></point>
+        <point x="90" y="60"></point>
+        <point x="45" y="45"></point>
+        <point x="75" y="105"></point>
+        <point x="135" y="135"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="165" y="105"></point>
+        <point x="165" y="135"></point>
+        <point x="225" y="105"></point>
+        <point x="255" y="45"></point>
+        <point x="210" y="60"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="135" y="90"></point>
+        <point x="120" y="45"></point>
+        <point x="150" y="15"></point>
+        <point x="180" y="45"></point>
+        <point x="165" y="90"></point>
+      </polygon>
+    </shape>
+    <shape name="sheep" rotatable="false" editableColorIndex="15">
+      <circle x="203" y="65" marked="true" color="-1" diameter="88" filled="true"></circle>
+      <circle x="70" y="65" marked="true" color="-1" diameter="162" filled="true"></circle>
+      <circle x="150" y="105" marked="true" color="-1" diameter="120" filled="true"></circle>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="218" y="120"></point>
+        <point x="240" y="165"></point>
+        <point x="255" y="165"></point>
+        <point x="278" y="120"></point>
+      </polygon>
+      <circle x="214" y="72" marked="false" color="-1920102913" diameter="67" filled="true"></circle>
+      <rectangle endX="179" startY="223" marked="true" color="-1" endY="298" startX="164" filled="true"></rectangle>
+      <polygon color="-1" filled="true" marked="true">
+        <point x="45" y="285"></point>
+        <point x="30" y="285"></point>
+        <point x="30" y="240"></point>
+        <point x="15" y="195"></point>
+        <point x="45" y="210"></point>
+      </polygon>
+      <circle x="3" y="83" marked="true" color="-1" diameter="150" filled="true"></circle>
+      <rectangle endX="80" startY="221" marked="true" color="-1" endY="296" startX="65" filled="true"></rectangle>
+      <polygon color="-1" filled="true" marked="true">
+        <point x="195" y="285"></point>
+        <point x="210" y="285"></point>
+        <point x="210" y="240"></point>
+        <point x="240" y="210"></point>
+        <point x="195" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="276" y="85"></point>
+        <point x="285" y="105"></point>
+        <point x="302" y="99"></point>
+        <point x="294" y="83"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="false">
+        <point x="219" y="85"></point>
+        <point x="210" y="105"></point>
+        <point x="193" y="99"></point>
+        <point x="201" y="83"></point>
+      </polygon>
+    </shape>
+    <shape name="square" rotatable="false" editableColorIndex="0">
+      <rectangle endX="270" startY="30" marked="true" color="-1920102913" endY="270" startX="30" filled="true"></rectangle>
+    </shape>
+    <shape name="square 2" rotatable="false" editableColorIndex="0">
+      <rectangle endX="270" startY="30" marked="true" color="-1920102913" endY="270" startX="30" filled="true"></rectangle>
+      <rectangle endX="240" startY="60" marked="false" color="255" endY="240" startX="60" filled="true"></rectangle>
+    </shape>
+    <shape name="star" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="151" y="1"></point>
+        <point x="185" y="108"></point>
+        <point x="298" y="108"></point>
+        <point x="207" y="175"></point>
+        <point x="242" y="282"></point>
+        <point x="151" y="216"></point>
+        <point x="59" y="282"></point>
+        <point x="94" y="175"></point>
+        <point x="3" y="108"></point>
+        <point x="116" y="108"></point>
+      </polygon>
+    </shape>
+    <shape name="target" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+      <circle x="60" y="60" marked="true" color="-1920102913" diameter="180" filled="true"></circle>
+      <circle x="90" y="90" marked="false" color="255" diameter="120" filled="true"></circle>
+      <circle x="120" y="120" marked="true" color="-1920102913" diameter="60" filled="true"></circle>
+    </shape>
+    <shape name="tree" rotatable="false" editableColorIndex="0">
+      <circle x="118" y="3" marked="true" color="-1920102913" diameter="94" filled="true"></circle>
+      <rectangle endX="180" startY="195" marked="false" color="-1653716737" endY="300" startX="120" filled="true"></rectangle>
+      <circle x="65" y="21" marked="true" color="-1920102913" diameter="108" filled="true"></circle>
+      <circle x="116" y="41" marked="true" color="-1920102913" diameter="127" filled="true"></circle>
+      <circle x="45" y="90" marked="true" color="-1920102913" diameter="120" filled="true"></circle>
+      <circle x="104" y="74" marked="true" color="-1920102913" diameter="152" filled="true"></circle>
+    </shape>
+    <shape name="triangle" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="30"></point>
+        <point x="15" y="255"></point>
+        <point x="285" y="255"></point>
+      </polygon>
+    </shape>
+    <shape name="triangle 2" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="30"></point>
+        <point x="15" y="255"></point>
+        <point x="285" y="255"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="151" y="99"></point>
+        <point x="225" y="223"></point>
+        <point x="75" y="224"></point>
+      </polygon>
+    </shape>
+    <shape name="truck" rotatable="false" editableColorIndex="0">
+      <rectangle endX="195" startY="45" marked="true" color="-1920102913" endY="187" startX="4" filled="true"></rectangle>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="296" y="193"></point>
+        <point x="296" y="150"></point>
+        <point x="259" y="134"></point>
+        <point x="244" y="104"></point>
+        <point x="208" y="104"></point>
+        <point x="207" y="194"></point>
+      </polygon>
+      <rectangle endX="195" startY="60" marked="false" color="-1" endY="105" startX="195" filled="true"></rectangle>
+      <polygon color="255" filled="true" marked="false">
+        <point x="238" y="112"></point>
+        <point x="252" y="141"></point>
+        <point x="219" y="141"></point>
+        <point x="218" y="112"></point>
+      </polygon>
+      <circle x="234" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <rectangle endX="214" startY="185" marked="true" color="-1920102913" endY="194" startX="181" filled="true"></rectangle>
+      <circle x="144" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <circle x="24" y="174" marked="false" color="255" diameter="42" filled="true"></circle>
+      <circle x="24" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+      <circle x="144" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+      <circle x="234" y="174" marked="true" color="-1920102913" diameter="42" filled="false"></circle>
+    </shape>
+    <shape name="turtle" rotatable="true" editableColorIndex="0">
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="215" y="204"></point>
+        <point x="240" y="233"></point>
+        <point x="246" y="254"></point>
+        <point x="228" y="266"></point>
+        <point x="215" y="252"></point>
+        <point x="193" y="210"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="195" y="90"></point>
+        <point x="225" y="75"></point>
+        <point x="245" y="75"></point>
+        <point x="260" y="89"></point>
+        <point x="269" y="108"></point>
+        <point x="261" y="124"></point>
+        <point x="240" y="105"></point>
+        <point x="225" y="105"></point>
+        <point x="210" y="105"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="105" y="90"></point>
+        <point x="75" y="75"></point>
+        <point x="55" y="75"></point>
+        <point x="40" y="89"></point>
+        <point x="31" y="108"></point>
+        <point x="39" y="124"></point>
+        <point x="60" y="105"></point>
+        <point x="75" y="105"></point>
+        <point x="90" y="105"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="132" y="85"></point>
+        <point x="134" y="64"></point>
+        <point x="107" y="51"></point>
+        <point x="108" y="17"></point>
+        <point x="150" y="2"></point>
+        <point x="192" y="18"></point>
+        <point x="192" y="52"></point>
+        <point x="169" y="65"></point>
+        <point x="172" y="87"></point>
+      </polygon>
+      <polygon color="1504722175" filled="true" marked="false">
+        <point x="85" y="204"></point>
+        <point x="60" y="233"></point>
+        <point x="54" y="254"></point>
+        <point x="72" y="266"></point>
+        <point x="85" y="252"></point>
+        <point x="107" y="210"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="119" y="75"></point>
+        <point x="179" y="75"></point>
+        <point x="209" y="101"></point>
+        <point x="224" y="135"></point>
+        <point x="220" y="225"></point>
+        <point x="175" y="261"></point>
+        <point x="128" y="261"></point>
+        <point x="81" y="224"></point>
+        <point x="74" y="135"></point>
+        <point x="88" y="99"></point>
+      </polygon>
+    </shape>
+    <shape name="wheel" rotatable="false" editableColorIndex="0">
+      <circle x="3" y="3" marked="true" color="-1920102913" diameter="294" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
+      <line endX="150" startY="285" marked="true" color="-1920102913" endY="15" startX="150"></line>
+      <line endX="285" startY="150" marked="true" color="-1920102913" endY="150" startX="15"></line>
+      <circle x="120" y="120" marked="true" color="-1920102913" diameter="60" filled="true"></circle>
+      <line endX="79" startY="40" marked="true" color="-1920102913" endY="269" startX="216"></line>
+      <line endX="269" startY="84" marked="true" color="-1920102913" endY="221" startX="40"></line>
+      <line endX="269" startY="216" marked="true" color="-1920102913" endY="79" startX="40"></line>
+      <line endX="221" startY="40" marked="true" color="-1920102913" endY="269" startX="84"></line>
+    </shape>
+    <shape name="wolf" rotatable="false" editableColorIndex="0">
+      <polygon color="255" filled="true" marked="false">
+        <point x="253" y="133"></point>
+        <point x="245" y="131"></point>
+        <point x="245" y="133"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="2" y="194"></point>
+        <point x="13" y="197"></point>
+        <point x="30" y="191"></point>
+        <point x="38" y="193"></point>
+        <point x="38" y="205"></point>
+        <point x="20" y="226"></point>
+        <point x="20" y="257"></point>
+        <point x="27" y="265"></point>
+        <point x="38" y="266"></point>
+        <point x="40" y="260"></point>
+        <point x="31" y="253"></point>
+        <point x="31" y="230"></point>
+        <point x="60" y="206"></point>
+        <point x="68" y="198"></point>
+        <point x="75" y="209"></point>
+        <point x="66" y="228"></point>
+        <point x="65" y="243"></point>
+        <point x="82" y="261"></point>
+        <point x="84" y="268"></point>
+        <point x="100" y="267"></point>
+        <point x="103" y="261"></point>
+        <point x="77" y="239"></point>
+        <point x="79" y="231"></point>
+        <point x="100" y="207"></point>
+        <point x="98" y="196"></point>
+        <point x="119" y="201"></point>
+        <point x="143" y="202"></point>
+        <point x="160" y="195"></point>
+        <point x="166" y="210"></point>
+        <point x="172" y="213"></point>
+        <point x="173" y="238"></point>
+        <point x="167" y="251"></point>
+        <point x="160" y="248"></point>
+        <point x="154" y="265"></point>
+        <point x="169" y="264"></point>
+        <point x="178" y="247"></point>
+        <point x="186" y="240"></point>
+        <point x="198" y="260"></point>
+        <point x="200" y="271"></point>
+        <point x="217" y="271"></point>
+        <point x="219" y="262"></point>
+        <point x="207" y="258"></point>
+        <point x="195" y="230"></point>
+        <point x="192" y="198"></point>
+        <point x="210" y="184"></point>
+        <point x="227" y="164"></point>
+        <point x="242" y="144"></point>
+        <point x="259" y="145"></point>
+        <point x="284" y="151"></point>
+        <point x="277" y="141"></point>
+        <point x="293" y="140"></point>
+        <point x="299" y="134"></point>
+        <point x="297" y="127"></point>
+        <point x="273" y="119"></point>
+        <point x="270" y="105"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="-1" y="195"></point>
+        <point x="14" y="180"></point>
+        <point x="36" y="166"></point>
+        <point x="40" y="153"></point>
+        <point x="53" y="140"></point>
+        <point x="82" y="131"></point>
+        <point x="134" y="133"></point>
+        <point x="159" y="126"></point>
+        <point x="188" y="115"></point>
+        <point x="227" y="108"></point>
+        <point x="236" y="102"></point>
+        <point x="238" y="98"></point>
+        <point x="268" y="86"></point>
+        <point x="269" y="92"></point>
+        <point x="281" y="87"></point>
+        <point x="269" y="103"></point>
+        <point x="269" y="113"></point>
+      </polygon>
+    </shape>
+    <shape name="x" rotatable="false" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="270" y="75"></point>
+        <point x="225" y="30"></point>
+        <point x="30" y="225"></point>
+        <point x="75" y="270"></point>
+      </polygon>
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="30" y="75"></point>
+        <point x="75" y="30"></point>
+        <point x="270" y="225"></point>
+        <point x="225" y="270"></point>
+      </polygon>
+    </shape>
+  </turtleShapes>
+  <linkShapes>
+    <shape name="default" curviness="0.0">
+      <lines>
+        <line x="-0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+        <line x="0.0" visible="true">
+          <dash value="1.0"></dash>
+          <dash value="0.0"></dash>
+        </line>
+        <line x="0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+      </lines>
+      <indicator>
+        <shape name="link direction" rotatable="true" editableColorIndex="0">
+          <line endX="90" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+          <line endX="210" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+        </shape>
+      </indicator>
+    </shape>
+  </linkShapes>
+  <previewCommands>setup repeat 75 [ go ]</previewCommands>
+</model>
